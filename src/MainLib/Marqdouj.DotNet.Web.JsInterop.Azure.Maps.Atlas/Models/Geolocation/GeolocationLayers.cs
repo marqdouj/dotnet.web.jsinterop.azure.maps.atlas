@@ -17,23 +17,23 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         /// </summary>
         public GeolocationLayers()
         {
-            //Render point or MultiPoint in position Layer.
+            //Render point or MultiPoint in position MapLayer.
             PositionLayer.Options = new() { Filter = DDSBuilder.GeometryFilter([new(GeoJson.GeometryType.Point), new(GeoJson.GeometryType.MultiPoint)]) };
             AccuracyLayer.Options = new() { FillColor = "rgba(0, 153, 255, 0.5)" };
         }
 
         /// <summary>
-        /// Layer that displays the geolocation positions.
+        /// MapLayer that displays the geolocation positions.
         /// </summary>
         public SymbolLayer PositionLayer { get; } = new() { Id = "positionLayer" };
 
         /// <summary>
-        /// Layer that displays the geolocation accuracy circle for each position.
+        /// MapLayer that displays the geolocation accuracy circle for each position.
         /// </summary>
         public PolygonLayer AccuracyLayer { get; } = new() { Id = "accuracyLayer" };
 
         /// <summary>
-        /// DataSource for the layers.
+        /// MapSource for the layers.
         /// </summary>
         public DataSource DataSource { get; } = new() { Id = "geolocationSource" };
 

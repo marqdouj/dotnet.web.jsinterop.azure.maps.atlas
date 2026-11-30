@@ -1,7 +1,7 @@
 import * as atlas from "azure-maps-control"
 import { JsHelpers } from "./common/JsHelpers";
 import { Logger, LogLevel } from "./common/Logger";
-import { EditAction } from "./common";
+import { EditAction, MapObjectReferenceCategory } from "./common";
 import { BoundingBox } from "./data/BoundingBox";
 import { MapHelpers } from "./common/MapHelpers";
 
@@ -24,7 +24,7 @@ export class DataSource {
         const mapId = MapHelpers.getMapId(map);
         const ds = this.getDataSourceFromSource(map, mapId, source, eventName, true);
         const shape = ds?.getShapeById(shapeId);
-        return getReference ? MapHelpers.createMapObjectReference(mapId, "Shape", shape, shapeId) : shape;
+        return getReference ? MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapSource, "Shape", shape, shapeId) : shape;
     }
 
     public static getShapeInfo(map: atlas.Map, source: any, shapeIds?: string[]) {
@@ -62,7 +62,7 @@ export class DataSource {
         const ds = this.getDataSourceFromSource(map, mapId, source, eventName, true);
         const shapes = ds?.getShapes();
 
-        return getReference ? MapHelpers.createMapObjectReference(mapId, "Shapes", shapes, ds?.getId()) : shapes;
+        return getReference ? MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapSource, "Shapes", shapes, ds?.getId()) : shapes;
     }
 
     public static async importDataFromUrl(map: atlas.Map, source: any, url: string, zoomToBBox: boolean = false, padding?: any) : Promise<string> {

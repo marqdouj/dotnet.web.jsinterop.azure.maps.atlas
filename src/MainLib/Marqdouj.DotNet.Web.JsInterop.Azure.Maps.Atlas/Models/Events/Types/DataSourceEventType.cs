@@ -6,7 +6,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Events.Types
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
     /// <summary>
-    /// Event Type that applies to a DataSource.
+    /// Event Type that applies to a MapSource.
     /// </summary>
     [JsonConverter(typeof(LowerCaseEnumConverter<DataSourceEventType>))]
     public enum DataSourceEventType

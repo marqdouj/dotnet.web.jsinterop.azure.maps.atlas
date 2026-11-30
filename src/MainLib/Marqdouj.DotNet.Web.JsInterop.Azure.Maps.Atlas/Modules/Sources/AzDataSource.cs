@@ -9,7 +9,7 @@ using System.Runtime.CompilerServices;
 namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
 {
     /// <summary>
-    /// Interface for map DataSource interactions.
+    /// Interface for map MapSource interactions.
     /// </summary>
     public interface IAtlasDataSource
     {
@@ -22,7 +22,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
         ValueTask Clear(Map map, IEnumerable<IMapObjectReference> sources);
 
         /// <summary>
-        /// Clear the DataSource.
+        /// Clear the MapSource.
         /// </summary>
         /// <param name="map"></param>
         /// <param name="source"><see cref="IMapObjectReference"/> to a <see cref="DataSource"/></param>
@@ -41,15 +41,15 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
         /// Clear the DataSources based on the id.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="ids">DataSource ids</param>
+        /// <param name="ids">MapSource ids</param>
         /// <returns></returns>
         ValueTask Clear(Map map, IEnumerable<string> ids);
 
         /// <summary>
-        /// Clear the DataSource based on the id.
+        /// Clear the MapSource based on the id.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="id">DataSource id</param>
+        /// <param name="id">MapSource id</param>
         /// <returns></returns>
         ValueTask Clear(Map map, string id);
 
@@ -57,25 +57,25 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
         /// Gets an <see cref="IMapObjectReference"/> to a Shape.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source">Id, <see cref="DataSource"/>, or an <see cref="IJSObjectReference"/> to a DataSource.</param>
+        /// <param name="source">Id, <see cref="DataSource"/>, or an <see cref="IJSObjectReference"/> to a MapSource.</param>
         /// <param name="shapeId"></param>
         /// <returns><see cref="IMapObjectReference"/> to a Shape or null if not found.</returns>
         ValueTask<IMapObjectReference?> GetShapeById(Map map, object source, string shapeId);
 
         /// <summary>
-        /// Gets a list of <see cref="ShapeInfo"/> for the shapes in the DataSource.
+        /// Gets a list of <see cref="ShapeInfo"/> for the shapes in the MapSource.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source">Id, <see cref="DataSource"/>, or an <see cref="IJSObjectReference"/> to a DataSource.</param>
+        /// <param name="source">Id, <see cref="DataSource"/>, or an <see cref="IJSObjectReference"/> to a MapSource.</param>
         /// <param name="shapeIds">If null, return info for all shapes; otherwise only the shapes with listed id.</param>
         /// <returns></returns>
         ValueTask<List<ShapeInfo>?> GetShapeInfo(Map map, object source, IEnumerable<string>? shapeIds = null);
 
         /// <summary>
-        /// Gets a <see cref="IMapObjectReference"/> to a list of all shapes in the DataSource.
+        /// Gets a <see cref="IMapObjectReference"/> to a list of all shapes in the MapSource.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source">DataSource.Id or an <see cref="IJSObjectReference"/> to a DataSource.</param>
+        /// <param name="source">MapSource.Id or an <see cref="IJSObjectReference"/> to a MapSource.</param>
         /// <returns><see cref="IMapObjectReference"/> to the shapes.</returns>
         ValueTask<IMapObjectReference> GetShapes(Map map, object source);
 

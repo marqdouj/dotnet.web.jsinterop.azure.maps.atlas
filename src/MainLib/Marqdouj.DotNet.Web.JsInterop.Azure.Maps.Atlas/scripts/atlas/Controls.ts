@@ -1,5 +1,5 @@
 import * as atlas from "azure-maps-control"
-import { MapObjectReference } from "./common"
+import { MapObjectReference, MapObjectReferenceCategory } from "./common"
 import { JsHelpers } from "./common/JsHelpers";
 import { Logger, LogLevel } from "./common/Logger";
 import { MapHelpers } from "./common/MapHelpers";
@@ -55,7 +55,7 @@ export class Controls {
                 (newControl as any).id = mc.id;
                 map.controls.add(newControl, mc.controlOptions);
                 if (getReferences)
-                    results.push(MapHelpers.createMapObjectReference(mapId, mc.type, newControl, mc.id));
+                    results.push(MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapControl, mc.type, newControl, mc.id));
             }
             else {
                 Logger.logMapMessage(mapId, LogLevel.Warn, `${eventName}: Control type not supported - '${mc.type}'.`);
@@ -97,7 +97,7 @@ export class Controls {
             let control = this.#getItemFromSource(map, mc, controls);
 
             if (control) {
-                results.push(MapHelpers.createMapObjectReference(mapId, mc.type, control, mc.id));
+                results.push(MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapControl, mc.type, control, mc.id));
             }
             else {
                 Logger.logMapMessage(mapId, LogLevel.Warn, `${eventName}: Control does not exists where id = '${mc.id}'.`);

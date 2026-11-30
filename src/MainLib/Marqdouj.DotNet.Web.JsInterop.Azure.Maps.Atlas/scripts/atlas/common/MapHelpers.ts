@@ -1,12 +1,12 @@
 import * as atlas from "azure-maps-control"
-import { MapObjectReference } from ".";
+import { MapObjectReference, MapObjectReferenceCategory } from ".";
 import { Logger, LogLevel } from "./Logger";
 
 export class MapHelpers {
-    static createMapObjectReference(mapId: string, type: string, item?: object, id?: string | undefined): MapObjectReference {
+    static createMapObjectReference(mapId: string, category: MapObjectReferenceCategory, type: string, item?: object, id?: string | undefined): MapObjectReference {
         const dnr = !item ? null : DotNet.createJSObjectReference(item);
         id ??= this.getSourceId(item);
-        const msf: MapObjectReference = { mapId: mapId, id: id, type: type, jsReference: dnr };
+        const msf: MapObjectReference = { mapId: mapId, id: id, category: category, type: type, jsReference: dnr };
 
         return msf;
     }

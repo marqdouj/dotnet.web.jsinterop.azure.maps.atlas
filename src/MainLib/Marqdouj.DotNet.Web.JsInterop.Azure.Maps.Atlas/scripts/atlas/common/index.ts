@@ -11,10 +11,19 @@ export interface MapObjectReference {
     mapId: string;
     id?: string;
     type: string | undefined;
+    category: MapObjectReferenceCategory;
     jsReference: any;
 }
 
 export enum EditAction {
     Update = 'Update',
     Replace = 'Replace',
+}
+
+export enum MapObjectReferenceCategory{
+    Animation = "Animation",
+    MapSource = "MapSource",
+    MapLayer = "MapLayer",
+    MapControl = "MapControl",
+    Popups = "Popups",
 }

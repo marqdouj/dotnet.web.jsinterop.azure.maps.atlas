@@ -1,6 +1,6 @@
 import * as atlas from "azure-maps-control"
 import { JsHelpers } from "./common/JsHelpers";
-import { MapObjectReference } from "./common";
+import { MapObjectReference, MapObjectReferenceCategory } from "./common";
 import { DataSource } from "./DataSource";
 import { Logger, LogLevel } from "./common/Logger";
 import { MapHelpers } from "./common/MapHelpers";
@@ -28,7 +28,7 @@ export class Features {
                     let shape = new atlas.Shape(mf);
                     ds.add(shape);
                     if (getReferences)
-                        results.push(MapHelpers.createMapObjectReference(mapId, "Feature", shape, shape.getId().toString()));
+                        results.push(MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapSource, "Shape", shape, shape.getId().toString()));
                 }
                 else {
                     Logger.logMapMessage(mapId, LogLevel.Warn, `${eventName}: Feature already exists where id = '${id}'.`);

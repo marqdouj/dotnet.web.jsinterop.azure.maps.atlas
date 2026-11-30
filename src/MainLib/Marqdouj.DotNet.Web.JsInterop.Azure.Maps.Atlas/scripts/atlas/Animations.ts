@@ -1,6 +1,6 @@
 import * as atlas from "azure-maps-control"
 import * as anims from "azure-maps-animations"
-import { MapObjectReference } from "./common";
+import { MapObjectReference, MapObjectReferenceCategory } from "./common";
 import { JsHelpers } from "./common/JsHelpers";
 import { DataSource } from "../atlas";
 import { Logger, LogLevel } from "./common/Logger";
@@ -32,7 +32,7 @@ export class Animations {
         const shape = DataSource.getShapeById(map, source, shapeId, false);
         if (shape instanceof atlas.Shape) {
             const result = anims.animations.setCoordinates(shape as any, newCoordinates, options);
-            return getReference ? MapHelpers.createMapObjectReference(mapId, "PlayableAnimation", result, "") : undefined;
+            return getReference ? MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.Animation, "PlayableAnimation", result, "") : undefined;
         }
         else {
             Logger.logMapMessage(mapId, LogLevel.Error, `${eventName}: shape not found where id = '${shapeId}'`, source);

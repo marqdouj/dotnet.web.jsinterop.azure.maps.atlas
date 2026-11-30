@@ -17,7 +17,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         /// Adds a list of <see cref="IFeature"/> to the map.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source">DataSource id, <see cref="DataSource"/>, or <see cref="IJSObjectReference"/> for a DataSource</param>
+        /// <param name="source">MapSource id, <see cref="DataSource"/>, or <see cref="IJSObjectReference"/> for a MapSource</param>
         /// <param name="features"></param>
         /// <param name="replace">If true, replaces the exiting feature with the new one.</param>
         /// <param name="getReferences">
@@ -31,7 +31,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         /// Sets the properties for a shape.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source">DataSource id, <see cref="DataSource"/>, or <see cref="IJSObjectReference"/> for a DataSource</param>
+        /// <param name="source">MapSource id, <see cref="DataSource"/>, or <see cref="IJSObjectReference"/> for a MapSource</param>
         /// <param name="shapeId"></param>
         /// <param name="properties"><see cref="GeoJsonProperties"/></param>
         /// <returns></returns>

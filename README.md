@@ -8,17 +8,25 @@ A .NET library for working with the [Azure Maps SDK](https://learn.microsoft.com
 using [JS Interop](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/).
 
 # Features
-In most cases, interactions with the map using this library allow for creation of an
-[IJSObjectReference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.jsinterop.ijsobjectreference) 
-to the map objects you are working with.
-- `AtlasInterop`. All map interactions are done using an instance of this class.
-- `IMapObjectReference`. When a reference is requested, an `IMapObjectReference` wrapper class to the reference will be created.
-  The reference can be accessed via the `JsReference` property. NOTE: Always ensure this wrapper is disposed when you are done using it.
-- `AtlasInterop.Factory` Create/Remove instances of the map. When creating a map instance it is always returned as an `IMapObjectReference` wrapper.
-- `Custom JSInterop`. If required, you can create your own custom *.js scripts to work with map using the created `IMapObjectReference` wrappers.
+- `Scripts`. This library contains two types of scripts:
+  - `Module (Default)`. This is the script used by the `AtlasInterop` class.
+	- Requires no extra configuration by the user.
+  - `Global`. If desired, you can skip the `AtlasInterop` interactions and create you own custom interop scripts to work with the global script directly.
+	- Requires adding the script in App.razor.
+	- See the `Sandbox` Custom JSInterop demo on it's use.
+- `AtlasInterop`. Map interop interactions are done using an instance of this class.
+  - [IJSObjectReference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.jsinterop.ijsobjectreference).  Some methods may return a reference to a map object. 
+  - `IMapObjectReference`. Some interop interactions return an `IMapObjectReference` wrapper class for the `IJSObjectReference`.
+  - IMPORTANT! Any `IJSObjectReference` or `IMapObjectReference` must be disposed when you are done using it so the browser memory used for the reference is freed.
+- `Map`. Class that implments `IMapObjectReference` for the `IJSObjectReference` to the atlas map.
+- `AtlasInterop.Factory` Create/Remove instances of the azure map instance referenced by the `Map` class;
+- `AtlasMap`. Class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API; which mimics (as closely as possible) the actual Azure Maps SDK API.
+  - This is a newer class and is recommended over using the `AtlasInterop` map interactions directly.
+- `Custom JSInterop`. If required, you can create your own custom *.js scripts to work with the `IJSObjectReference` for the azure map instance.
 
 ## Demo
 See the `Sandbox` project for a working example of the library in action.
+NOTE: Currently, the demos are using `AtlasInterop` map interactions directly. The plan is to eventually change all these interactions to use the new `AtlasMap` wrapper class.
 
 ## Components
 - `MapContainer`. Helper component to display the map. Use is not required, but recommended for simple control of the map display.
@@ -30,6 +38,8 @@ See the `Sandbox` project for a working example of the library in action.
 ## [Release Notes (All)](Documents/ReleaseNotes.md)
 
 ## Release Notes (Current)
-- ### `11.1.0`.
-  - `MapInterop`. New class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API, and mimics (as closely as possible) the actual Azure Maps SDK API.
-
+- ### `11.2.0`.
+  - `IMapObjectReference`.
+	- `Category`. New property the indicates a category for the reference.
+	- `CategoryT`. New typed property that tries to parse the category into an enum.
+  - `AtlasMap`. New class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API, which mimics (as closely as possible) the actual Azure Maps SDK API.
