@@ -179,6 +179,13 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         #endregion
 
         /// <summary>
+        /// Indicates if the map has been disposed.
+        /// </summary>
+        /// <param name="map"></param>
+        /// <returns>Returns true if the map has been disposed.</returns>
+        ValueTask<bool> IsDisposed(Map map);
+
+        /// <summary>
         /// Indicates if all tiles in the current viewport for all sources have loaded or not.
         /// </summary>
         /// <param name="map"></param>
@@ -355,6 +362,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         #endregion
 
+        public async ValueTask<bool> IsDisposed(Map map)
+        {
+            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
+        }
+
         public async ValueTask<bool> AreTilesLoaded(Map map)
         {
             return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
@@ -389,7 +401,6 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         {
             await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
-
         private static string GetJsInteropMethod([CallerMemberName] string name = "")
             => JsModule.Map.GetJsModuleMethod(name);
     }

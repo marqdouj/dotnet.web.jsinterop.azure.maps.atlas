@@ -3,6 +3,10 @@ import { JsHelpers } from "./common/JsHelpers";
 import { EditAction } from "./common";
 
 export class Map {
+    public static isDisposed(map: atlas.Map) : boolean {
+        return map.isDisposed;
+    }
+
     // #region Camera
     public static getCamera(map: atlas.Map) {
         return map.getCamera();
