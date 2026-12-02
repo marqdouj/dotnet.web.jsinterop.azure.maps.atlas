@@ -50,8 +50,8 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         /// Loads a 3D terrain mesh, based on a "raster-dem" source.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source"><see cref="ElevationTileSource"/> Id or <see cref="IJSObjectReference"/>.</param>
-        /// <param name="exaggeration"></param>
+        /// <param name="source"><see cref="ElevationTileSource"/> Id or it's <see cref="IJSObjectReference"/>.</param>
+        /// <param name="exaggeration">The elevation exaggeration factor</param>
         /// <returns></returns>
         ValueTask EnableElevation(Map map, object source, double? exaggeration = null);
 

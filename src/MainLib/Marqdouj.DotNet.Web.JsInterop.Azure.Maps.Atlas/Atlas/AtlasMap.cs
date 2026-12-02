@@ -29,6 +29,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
         #region Managers
 
         /// <summary>
+        /// <see cref="AtlasGlobal"/>
+        /// </summary>
+        public AtlasGlobal Atlas { get; } = new(interop, instance);
+
+        /// <summary>
         /// <see cref="ControlManager"/>
         /// </summary>
         public ControlManager Controls { get; } = new(interop, instance);
