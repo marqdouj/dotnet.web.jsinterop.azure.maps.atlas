@@ -1,6 +1,7 @@
 import * as atlas from "azure-maps-control"
 import { MapObjectReference, MapObjectReferenceCategory } from ".";
 import { Logger, LogLevel } from "./Logger";
+import { JsHelpers } from "./JsHelpers";
 
 export class MapHelpers {
     static createMapObjectReference(mapId: string, category: MapObjectReferenceCategory, type: string, item?: object, id?: string | undefined): MapObjectReference {
@@ -25,10 +26,13 @@ export class MapHelpers {
                 else if (source.getId) {
                     id = source.getId();
                 }
+                else if (JsHelpers.hasProperty(source, 'id')) {
+                    id = source['id'];
+                }
             }
         }
 
-        return id;
+        return id ;
     }
 
     static getMapId(map: atlas.Map) {

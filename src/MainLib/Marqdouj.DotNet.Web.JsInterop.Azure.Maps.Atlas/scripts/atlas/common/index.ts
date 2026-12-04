@@ -22,6 +22,7 @@ export enum EditAction {
 
 export enum MapObjectReferenceCategory{
     Animation = "Animation",
+    HtmlMarker = "HtmlMarker",
     MapSource = "MapSource",
     MapLayer = "MapLayer",
     MapControl = "MapControl",

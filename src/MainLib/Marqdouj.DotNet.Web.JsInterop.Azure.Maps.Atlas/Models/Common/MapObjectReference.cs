@@ -74,6 +74,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
         Undefined,
         Animation,
+        HtmlMarker,
         MapSource,
         MapLayer,
         MapControl,

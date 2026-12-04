@@ -1,4 +1,5 @@
 ﻿using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models;
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Layers;
 using Marqdouj.DotNet.Web.JsInterop.Extensions;
 using Microsoft.JSInterop;
@@ -35,6 +36,22 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask Clear(Map map);
 
         /// <summary>
+        /// Gets the map object references for markers.
+        /// </summary>
+        /// <param name="map">The map whose markers are requested.</param>
+        /// <param name="ids">The identifiers of the markers to retrieve. If <c>null</c>, retrieves all markers.</param>
+        /// <returns></returns>
+        ValueTask<List<IMapObjectReference>> GetMarkers(Map map, IEnumerable<string>? ids);
+
+        /// <summary>
+        /// Gets the map object references for markers.
+        /// </summary>
+        /// <param name="map">The map containing the markers.</param>
+        /// <param name="ids">The HTML markers to retrieve, or <see langword="null"/> to retrieve all markers.</param>
+        /// <returns></returns>
+        ValueTask<List<IMapObjectReference>> GetMarkers(Map map, IEnumerable<HtmlMarker>? ids);
+
+        /// <summary>
         /// Remove marker from the map.
         /// </summary>
         /// <param name="map"></param>
@@ -68,6 +85,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         public async ValueTask Clear(Map map)
         {
             await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+        }
+
+        public async ValueTask<List<IMapObjectReference>> GetMarkers(Map map, IEnumerable<HtmlMarker>? ids)
+        {
+            return await GetMarkers(map, ids?.Select(m => m.Id).ToList());
+        }
+        
+        public async ValueTask<List<IMapObjectReference>> GetMarkers(Map map, IEnumerable<string>? ids)
+        {
+            var result = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, ids?.ToList());
+            return result?.Cast<IMapObjectReference>()?.ToList() ?? [];
         }
 
         public async ValueTask Remove(Map map, HtmlMarker item)
