@@ -47,7 +47,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
         /// <returns></returns>
         public async ValueTask Clear(string id)
         {
-            await interop.Sources.DataSource.Clear(instance, new[] { id });
+            await interop.Sources.DataSource.Clear(instance, [id]);
+        }
+
+        /// <summary>
+        /// <inheritdoc cref="IAtlasDataSource.Clear(Map, string)"/>
+        /// </summary>
+        /// <param name="source"></param>
+        /// <returns></returns>
+        public async ValueTask Clear(DataSource source)
+        {
+            await interop.Sources.DataSource.Clear(instance, source.Id);
         }
 
         /// <summary>

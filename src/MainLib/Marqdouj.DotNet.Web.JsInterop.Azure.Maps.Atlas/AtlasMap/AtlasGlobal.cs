@@ -17,7 +17,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
         {
             this.interop = interop;
             this.instance = instance;
+            Geolocation = new GeolocationManager(interop, instance);
         }
+
+        #region Managers
+
+        /// <summary>
+        /// <inheritdoc cref="GeolocationManager"/>
+        /// </summary>
+        public GeolocationManager Geolocation { get; set; }
+
+        #endregion
 
         #region Elevation
 
