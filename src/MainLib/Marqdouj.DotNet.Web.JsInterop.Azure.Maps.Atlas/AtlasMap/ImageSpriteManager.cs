@@ -1,7 +1,7 @@
 ﻿using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.ImageSprite;
 
-namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
+namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
 {
     /// <summary>
     /// A manager for the map's image sprite.

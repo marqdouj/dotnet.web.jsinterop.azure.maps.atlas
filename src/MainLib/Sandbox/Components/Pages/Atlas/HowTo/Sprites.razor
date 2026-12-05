@@ -44,7 +44,7 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions(zoomLevel:4.5);
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(zoomLevel:4.5);
     private Map? map;
     private bool mapNotReady => map == null;
     private readonly List<TemplateName> templates = Enum.GetValues<ImageTemplateName>().OrderBy(e => e.ToString()).Select(e => new TemplateName(e)).ToList();
@@ -176,7 +176,7 @@
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {

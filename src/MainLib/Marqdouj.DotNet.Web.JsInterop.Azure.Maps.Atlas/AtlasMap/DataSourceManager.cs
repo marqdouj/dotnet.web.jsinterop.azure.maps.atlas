@@ -4,7 +4,7 @@ using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Configuration;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Sources;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources;
 
-namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
+namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
 {
     /// <summary>
     /// A manager for the map's data sources.

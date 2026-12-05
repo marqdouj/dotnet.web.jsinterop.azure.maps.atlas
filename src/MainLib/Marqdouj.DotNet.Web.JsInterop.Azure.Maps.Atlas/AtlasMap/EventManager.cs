@@ -3,7 +3,7 @@ using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Events.Definitions;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Events;
 using Microsoft.JSInterop;
 
-namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
+namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
 {
     /// <summary>
     /// A manager for the map's events.

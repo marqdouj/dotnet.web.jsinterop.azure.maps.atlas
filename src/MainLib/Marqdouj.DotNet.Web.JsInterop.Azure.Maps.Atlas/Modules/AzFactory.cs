@@ -50,6 +50,13 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         /// <param name="map"></param>
         /// <returns></returns>
         ValueTask RemoveMap(Map map);
+
+        /// <summary>
+        /// Removes and disposes the atlas.Map and the Map instance.
+        /// </summary>
+        /// <param name="map"></param>
+        /// <returns></returns>
+        ValueTask RemoveMap(MapInterop map);
     }
 
     internal class AzFactory(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasFactory
@@ -91,6 +98,19 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
             try
             {
                 await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+                await map.DisposeAsync();
+            }
+            catch (JSException ex)
+            {
+                throw new Exception(ex.Message);
+            }
+        }
+
+        public async ValueTask RemoveMap(MapInterop map)
+        {
+            try
+            {
+                await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.Instance.MapReference);
                 await map.DisposeAsync();
             }
             catch (JSException ex)

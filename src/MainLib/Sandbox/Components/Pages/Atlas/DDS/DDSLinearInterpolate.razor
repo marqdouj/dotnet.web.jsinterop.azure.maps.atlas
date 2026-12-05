@@ -38,7 +38,7 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions(zoomLevel: 11.5);
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(zoomLevel: 11.5);
     private Map? map;
     private bool mapNotReady => map == null;
     private readonly DataSource bubbleSource = LayerType.Bubble.GetDefaultSource();
@@ -94,7 +94,7 @@
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {

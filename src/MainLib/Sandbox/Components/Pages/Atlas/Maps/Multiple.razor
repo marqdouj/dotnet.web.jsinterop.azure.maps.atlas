@@ -190,7 +190,7 @@
         private bool hasInterop => atlasInterop != null;
 
         public string MapId { get; }
-        public MapOptions? MapOptions { get; set; } = MapExtensions.GetDefaultMapOptions();
+        public MapOptions? MapOptions { get; set; } = AtlasExtensions.GetDefaultMapOptions();
 
         public async Task CreateMap()
         {

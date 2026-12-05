@@ -33,7 +33,7 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private Map? map;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private ILayer? layer;
     private MapSource? source;
     private bool isDataSource => (source is DataSource);
@@ -138,8 +138,8 @@
             if (map != null)
                 return;
 
-            config?.MapOptions = MapExtensions.GetDefaultMapOptions();
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            config?.MapOptions = AtlasExtensions.GetDefaultMapOptions();
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {

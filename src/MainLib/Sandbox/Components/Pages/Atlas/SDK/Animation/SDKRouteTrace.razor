@@ -92,7 +92,7 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
+    private MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private Map? map;
     private bool mapNotReady => map == null;
     private bool animationNotReady => mapNotReady | animation == null;
@@ -336,7 +336,7 @@
             panelInfo.Update(null);
             StateHasChanged();
             await atlasInterop.Sources.DataSource.Clear(map!, [routeSource, pinSource]);
-            mapOptions = MapExtensions.GetDefaultMapOptions();
+            mapOptions = AtlasExtensions.GetDefaultMapOptions();
         }
     }
 
@@ -350,7 +350,7 @@
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {

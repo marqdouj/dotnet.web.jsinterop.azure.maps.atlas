@@ -34,13 +34,13 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private Map? map;
     private bool hasInterop => atlasInterop != null;
-    private bool createMapDisabled => !hasInterop || map != null;
-    private bool removeMapDisabled => !hasInterop || map == null;
+    private MapInterop? atlasMap;
+    private bool createMapDisabled => !hasInterop || atlasMap != null;
+    private bool removeMapDisabled => !hasInterop || atlasMap == null;
     private List<MapControl>? addedControls;
-    private bool addControlsDisabled => !hasInterop || addedControls != null || map == null;
-    private bool removeControlsDisabled => !hasInterop || addedControls == null || map == null;
+    private bool addControlsDisabled => !hasInterop || addedControls != null || atlasMap == null;
+    private bool removeControlsDisabled => !hasInterop || addedControls == null || atlasMap == null;
 
     protected override void OnInitialized()
     {
@@ -61,8 +61,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -80,9 +80,9 @@
         {
             //These are all the supported basic controls
             //Remove any controls that you don't want from the list.
-            var items = MapExtensions.GetDefaultControls();
+            var items = AtlasExtensions.GetDefaultControls();
 
-            await atlasInterop.Controls.Add(map!, items);
+            await atlasMap!.Controls.Add(items);
             addedControls = items;
         }
         catch (Exception ex)
@@ -97,7 +97,7 @@
         try
         {
             if (addedControls != null && addedControls.Count > 0)
-                await atlasInterop.Controls.Remove(map!, addedControls);
+                await atlasMap!.Controls.Remove(addedControls);
 
             addedControls = null;
         }
@@ -112,12 +112,13 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             //overrride the global map options (if any) that were set.
-            config!.MapOptions = MapExtensions.GetDefaultMapOptions();
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config);
+            config!.MapOptions = AtlasExtensions.GetDefaultMapOptions();
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config);
+            atlasMap = new MapInterop(atlasInterop, map);
             StateHasChanged();
         }
         catch (Exception ex)
@@ -131,11 +132,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Factory.RemoveMap(map);
-            map = null;
+            await atlasInterop.Factory.RemoveMap(atlasMap);
+            atlasMap = null;
             addedControls = null;
         }
         catch (Exception ex)

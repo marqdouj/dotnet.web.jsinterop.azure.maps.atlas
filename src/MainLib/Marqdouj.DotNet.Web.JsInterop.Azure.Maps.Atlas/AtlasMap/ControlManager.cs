@@ -3,7 +3,7 @@ using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Controls;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules;
 
-namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
+namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
 {
     /// <summary>
     /// A manager for the map's controls.

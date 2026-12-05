@@ -20,13 +20,13 @@ using [JS Interop](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascri
   - IMPORTANT! Any `IJSObjectReference` or `IMapObjectReference` must be disposed when you are done using it so the browser memory used for the reference is freed.
 - `Map`. Class that implments `IMapObjectReference` for the `IJSObjectReference` to the atlas map.
 - `AtlasInterop.Factory` Create/Remove instances of the azure map instance referenced by the `Map` class;
-- `AtlasMap`. Class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API; which mimics (as closely as possible) the actual Azure Maps SDK API.
+- `MapInterop`. Class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API; which mimics (as closely as possible) the actual Azure Maps SDK API.
   - This is a newer class and is recommended over using the `AtlasInterop` map interactions directly.
 - `Custom JSInterop`. If required, you can create your own custom *.js scripts to work with the `IJSObjectReference` for the azure map instance.
 
 ## Demo
 See the `Sandbox` project for a working example of the library in action.
-NOTE: Currently, the demos are using `AtlasInterop` map interactions directly. The plan is to eventually change all these interactions to use the new `AtlasMap` wrapper class.
+NOTE: Currently, most of the demos are using `AtlasInterop` map interactions directly. The plan is to eventually change all these interactions to use the new `MapInterop` class.
 
 ## Components
 - `MapContainer`. Helper component to display the map. Use is not required, but recommended for simple control of the map display.
@@ -42,4 +42,4 @@ NOTE: Currently, the demos are using `AtlasInterop` map interactions directly. T
   - `IMapObjectReference`.
 	- `Category`. New property the indicates a category for the reference.
 	- `CategoryT`. New typed property that tries to parse the category into an enum.
-  - `AtlasMap`. New class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API, which mimics (as closely as possible) the actual Azure Maps SDK API.
+  - `MapInterop`. New class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API. Tries to mimic the Azure Maps JavaScript SDK as much as possible.

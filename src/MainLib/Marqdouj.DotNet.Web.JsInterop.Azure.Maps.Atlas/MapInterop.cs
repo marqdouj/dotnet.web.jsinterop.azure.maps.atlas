@@ -1,14 +1,19 @@
-﻿using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models;
+﻿using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap;
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Configuration;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules;
 using Marqdouj.DotNet.Web.JsInterop.GeoJson;
 
-namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
+namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
 {
     /// <summary>
-    /// Wraps the <see cref="AtlasInterop"/> and <see cref="Map"/> classes to provide a simpler API, which mimics (as closely as possible) the actual Azure Maps SDK API.
+    /// Provides interoperability operations for an Azure Maps <see cref="Map"/> instance.
+    /// Tries to mimic the Azure Maps JavaScript SDK as much as possible, 
+    /// but some methods may not be available or may have different signatures to bridge between the .NET JSInterop and JavaScript environments.
     /// </summary>
-    public sealed class AtlasMap(AtlasInterop interop, Map instance) : IAsyncDisposable
+    /// <param name="interop">The Azure Maps JavaScript interop service.</param>
+    /// <param name="instance">The map instance to manage.</param>
+    public sealed class MapInterop(AtlasInterop interop, Map instance) : IAsyncDisposable
     {
         /// <summary>
         /// <see cref="AtlasInterop"/>
@@ -16,7 +21,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
         public AtlasInterop Interop { get; } = interop;
 
         /// <summary>
-        /// <see cref="Models.Map"/>
+        /// <see cref="Map"/>
         /// </summary>
         public Map Instance { get; } = instance;
 

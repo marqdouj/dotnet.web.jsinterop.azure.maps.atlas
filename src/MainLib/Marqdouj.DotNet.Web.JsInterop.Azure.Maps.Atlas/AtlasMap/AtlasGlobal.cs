@@ -3,7 +3,7 @@ using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Sources;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules;
 using Microsoft.JSInterop;
 
-namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
+namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
 {
     /// <summary>
     /// A manager for the global map interactions.
