@@ -27,4 +27,5 @@ export enum MapObjectReferenceCategory{
     MapLayer = "MapLayer",
     MapControl = "MapControl",
     Popups = "Popups",
+    Shape = "Shape"
 }

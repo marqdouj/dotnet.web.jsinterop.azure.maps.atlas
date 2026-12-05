@@ -72,12 +72,22 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
         ValueTask<List<ShapeInfo>?> GetShapeInfo(Map map, object source, IEnumerable<string>? shapeIds = null);
 
         /// <summary>
-        /// Gets a <see cref="IMapObjectReference"/> to a list of all shapes in the MapSource.
+        /// Gets a the <see cref="IMapObjectReference"/> for all shapes in the DataSource.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source">MapSource.Id or an <see cref="IJSObjectReference"/> to a MapSource.</param>
+        /// <param name="source">DataSource.Id or an <see cref="IJSObjectReference"/> to a DataSource.</param>
         /// <returns><see cref="IMapObjectReference"/> to the shapes.</returns>
         ValueTask<IMapObjectReference> GetShapes(Map map, object source);
+
+        /// <summary>
+        /// Gets a the <see cref="IMapObjectReference"/> for the specified shapes.
+        /// </summary>
+        /// <param name="map"></param>
+        /// <param name="source">the DataSource.</param>
+        /// <param name="shapeIds">The IDs of the shapes to retrieve.</param>
+        /// <returns>List of <see cref="IMapObjectReference"/> to the shapes.</returns>
+
+        ValueTask<List<IMapObjectReference>> GetShapesById(Map map, DataSource source, IEnumerable<string> shapeIds);
 
         /// <summary>
         /// Downloads a GeoJSON document and imports its data into the data id.
@@ -250,6 +260,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
         public async ValueTask<IMapObjectReference> GetShapes(Map map, object source)
         {
             return await moduleTask.InvokeAsyncTC<IMapObjectReference>(GetJsInteropMethod(), map.MapReference, source);
+        }
+
+        public async ValueTask<List<IMapObjectReference>> GetShapesById(Map map, DataSource source, IEnumerable<string> shapeIds)
+        {
+            return await moduleTask.InvokeAsyncTC<List<IMapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, shapeIds);
         }
 
         public async ValueTask<string> ImportDataFromUrl(Map map, IMapObjectReference source, string url, bool zoomToBBox = false, object? padding = null)

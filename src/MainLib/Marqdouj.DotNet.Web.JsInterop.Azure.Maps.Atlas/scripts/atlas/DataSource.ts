@@ -1,7 +1,7 @@
 import * as atlas from "azure-maps-control"
 import { JsHelpers } from "./common/JsHelpers";
 import { Logger, LogLevel } from "./common/Logger";
-import { EditAction, MapObjectReferenceCategory } from "./common";
+import { EditAction, MapObjectReference, MapObjectReferenceCategory } from "./common";
 import { BoundingBox } from "./data/BoundingBox";
 import { MapHelpers } from "./common/MapHelpers";
 
@@ -63,6 +63,23 @@ export class DataSource {
         const shapes = ds?.getShapes();
 
         return getReference ? MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapSource, "Shapes", shapes, ds?.getId()) : shapes;
+    }
+
+    public static getShapesById(map: atlas.Map, source: any, shapeIds: string[]): MapObjectReference[] {
+        const eventName = "DataSource.getShapesById";
+        const mapId = MapHelpers.getMapId(map);
+        const ds = this.getDataSourceFromSource(map, mapId, source, eventName, true);
+
+        if (!ds || !shapeIds) {
+            return [];
+        }
+
+        const shapes = ds.getShapes().filter((s) => shapeIds.includes(s.getId().toString()));
+        const results = shapes.map(shape => {
+            return MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.Shape, MapObjectReferenceCategory.Shape, shape);
+        });
+
+        return results;
     }
 
     public static async importDataFromUrl(map: atlas.Map, source: any, url: string, zoomToBBox: boolean = false, padding?: any) : Promise<string> {

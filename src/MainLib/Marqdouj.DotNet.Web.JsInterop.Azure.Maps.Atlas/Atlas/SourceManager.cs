@@ -17,9 +17,13 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Atlas
         {
             this.interop = interop;
             this.instance = instance;
+            DataSources = new DataSourceManager(interop, instance);
         }
 
-        //public IAtlasDataSource DataSource => throw new NotImplementedException();
+        /// <summary>
+        /// <inheritdoc cref="DataSourceManager"/>
+        /// </summary>
+        public DataSourceManager DataSources { get; }
 
         /// <summary>
         /// <inheritdoc cref="IAtlasSources.Add(Map, IEnumerable{MapSource}, bool)"/>

@@ -79,6 +79,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common
         MapLayer,
         MapControl,
         Popups,
+        Shape,
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
     }
 
