@@ -54,6 +54,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
         public ImageSpriteManager ImageSprite { get; } = new(interop, instance);
 
         /// <summary>
+        /// <see cref="LayerManager"/>
+        /// </summary>
+        public LayerManager Layers { get; } = new(interop, instance);
+
+        /// <summary>
         /// <see cref="HtmlMarkerManager"/>
         /// </summary>
         public HtmlMarkerManager Markers { get; } = new(interop, instance);

@@ -19,6 +19,11 @@ namespace Sandbox.Components.Pages.Atlas
             public ILayer? Layer { get; } = layer;
         }
 
+        public static async Task<AddDefaultLayerResults> AddDefaultLayer(this LayerType? layerType, MapInterop map, IMapDataService dataService)
+        {
+            return await layerType.AddDefaultLayer(map.Interop, map.Instance, dataService);
+        }
+
         public static async Task<AddDefaultLayerResults> AddDefaultLayer(this LayerType layerType, IAtlasInterop atlasInterop, Map map, IMapDataService dataService)
         {
             LayerType? type = layerType;
