@@ -2,7 +2,9 @@
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Configuration;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Sources;
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources;
+using Marqdouj.DotNet.Web.JsInterop.GeoJson;
 
 namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
 {
@@ -18,6 +20,30 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
         {
             this.interop = interop;
             this.instance = instance;
+        }
+
+        /// <summary>
+        /// Adds features to a data source.
+        /// </summary>
+        /// <param name="source">The data source that receives the features.</param>
+        /// <param name="features">The features to add.</param>
+        /// <param name="replace">Whether to replace the existing features.</param>
+        /// <returns></returns>
+        public async ValueTask Add(DataSource source, IEnumerable<object> features, bool replace = false)
+        {
+            await interop.Features.Add(instance, source, features, replace, false);
+        }
+
+        /// <summary>
+        /// Sets the properties associated with a feature in a data source.
+        /// </summary>
+        /// <param name="source">The data source containing the feature.</param>
+        /// <param name="shapeId">The identifier of the feature whose properties are set.</param>
+        /// <param name="properties">The properties to assign to the feature.</param>
+        /// <returns></returns>
+        public async ValueTask SetProperties(DataSource source, string shapeId, GeoJsonProperties properties)
+        {
+            await interop.Features.SetProperties(instance, source, shapeId, properties);
         }
 
         /// <summary>

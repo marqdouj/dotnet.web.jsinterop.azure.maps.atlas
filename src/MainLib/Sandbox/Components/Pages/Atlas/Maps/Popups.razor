@@ -45,8 +45,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(new Position(-122.1333, 47.63), 12.5);
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private const string popupTemplate = "<div class=\"customInfobox\"><div class=\"name\">{name}</div>{description}</div>";
     private DataSource? dataSource;
     private SymbolLayer? symbolLayer;
@@ -72,8 +72,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -89,11 +89,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config?.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -110,10 +111,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -131,17 +132,17 @@
         {
             try
             {
-                if (map == null) return;
+                if (atlasMap == null) return;
 
-                var results = await LayerType.Symbol.AddDefaultLayer(atlasInterop, map, DataService);
+                var results = await LayerType.Symbol.AddDefaultLayer(atlasMap, DataService);
                 dataSource = (DataSource?)results.Source;
                 symbolLayer = (SymbolLayer?)results.Layer;
 
                 var p = new GeoJsonProperties { { "name", "Microsoft Building 41" }, { "description", "15571 NE 31st St, Redmond, WA 98052" }, { "color", "blue" } };
                 var feature = new Feature<Point, GeoJsonProperties?>(new Point(-122.1333, 47.63), p);
 
-                _ = await atlasInterop.Features.Add(map, dataSource!.Id, [feature]);
-                _ = await atlasInterop.Popups.AddHoverPopup(map, symbolLayer!, popup, ["name", "description"]);
+                await atlasMap.Sources.DataSources.Add(dataSource!, [feature]);
+                await atlasMap.Popups.AddHoverPopup(symbolLayer!, popup, ["name", "description"]);
                 await ResetMap();
             }
             catch (Exception ex)
