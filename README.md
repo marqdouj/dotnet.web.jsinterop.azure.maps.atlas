@@ -25,7 +25,7 @@ using [JS Interop](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascri
 
 ## Demo
 See the `Sandbox` project for a working example of the library in action.
-NOTE: Currently, most of the demos are using `AtlasInterop` map interactions directly. The plan is to eventually change all these interactions to use the new `MapInterop` class.
+NOTE: Some of the demos use the `MapInterop` class while others still use the `AtlasInterop` and `Map` combination for interactions. The plan is to eventually change all these interactions to use the `MapInterop` class.
 
 ## Components
 - `MapContainer`. Helper component to display the map. Use is not required, but recommended for simple control of the map display.
