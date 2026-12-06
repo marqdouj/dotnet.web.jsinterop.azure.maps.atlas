@@ -1,5 +1,5 @@
 import * as atlas from "azure-maps-control"
-import { MapObjectReference } from "./common"
+import { MapObjectReference, MapObjectReferenceCategory } from "./common"
 import { JsHelpers } from "./common/JsHelpers";
 import { LayerEvents } from "../atlas";
 import { Logger, LogLevel } from "./common/Logger";
@@ -163,7 +163,7 @@ export class Layers {
 
     public static getReference(mapId: string, layer?: atlas.layer.Layer, layerId?: string | undefined) {
         const type = this.#getLayerType(layer);
-        return MapHelpers.createMapObjectReference(mapId, type, layer, layerId);
+        return MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapLayer, type, layer, layerId);
     }
 
     static #getLayerType(layer: atlas.layer.Layer | undefined): string {

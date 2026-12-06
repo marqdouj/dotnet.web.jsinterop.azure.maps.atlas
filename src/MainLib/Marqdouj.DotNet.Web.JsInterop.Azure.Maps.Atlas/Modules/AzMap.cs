@@ -50,8 +50,8 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         /// Loads a 3D terrain mesh, based on a "raster-dem" source.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="source"><see cref="ElevationTileSource"/> Id or <see cref="IJSObjectReference"/>.</param>
-        /// <param name="exaggeration"></param>
+        /// <param name="source"><see cref="ElevationTileSource"/> Id or it's <see cref="IJSObjectReference"/>.</param>
+        /// <param name="exaggeration">The elevation exaggeration factor</param>
         /// <returns></returns>
         ValueTask EnableElevation(Map map, object source, double? exaggeration = null);
 
@@ -177,6 +177,13 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask SetView(string view);
 
         #endregion
+
+        /// <summary>
+        /// Indicates if the map has been disposed.
+        /// </summary>
+        /// <param name="map"></param>
+        /// <returns>Returns true if the map has been disposed.</returns>
+        ValueTask<bool> IsDisposed(Map map);
 
         /// <summary>
         /// Indicates if all tiles in the current viewport for all sources have loaded or not.
@@ -355,6 +362,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         #endregion
 
+        public async ValueTask<bool> IsDisposed(Map map)
+        {
+            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
+        }
+
         public async ValueTask<bool> AreTilesLoaded(Map map)
         {
             return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
@@ -389,7 +401,6 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         {
             await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
-
         private static string GetJsInteropMethod([CallerMemberName] string name = "")
             => JsModule.Map.GetJsModuleMethod(name);
     }

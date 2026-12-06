@@ -84,7 +84,7 @@
         {
             //These are all the supported basic controls
             //Remove any controls that you don't want from the list.
-            var items = MapExtensions.GetDefaultControls();
+            var items = AtlasExtensions.GetDefaultControls();
 
             await customInterop.AddControls(map!.MapReference, items);
             addedControls = items;
@@ -118,7 +118,7 @@
             if (map != null)
                 return;
 
-            config!.MapOptions ??= MapExtensions.GetDefaultMapOptions();
+            config!.MapOptions ??= AtlasExtensions.GetDefaultMapOptions();
             map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config);
         }
         catch (Exception ex)

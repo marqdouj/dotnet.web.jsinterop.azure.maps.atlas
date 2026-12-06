@@ -36,7 +36,7 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions(new Position(-74, 40.723));
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(new Position(-74, 40.723));
     private Map? map;
     private bool mapNotReady => map == null;
     private bool addLayerDisabled => mapNotReady || layer != null;
@@ -147,7 +147,7 @@
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {

@@ -45,9 +45,9 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private StyleViewModel styleViewModel = default!;
     private UserInteractionViewModel userViewModel = default!;
 
@@ -81,8 +81,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -97,7 +97,7 @@
         try
         {
             vm.Value = value;
-            await atlasInterop.Map.SetStyle(map!, styleViewModel.Options);
+            await atlasMap!.SetStyle(styleViewModel.Options);
         }
         catch (Exception ex)
         {
@@ -111,7 +111,7 @@
         try
         {
             vm.Value = value;
-            await atlasInterop.Map.SetUserInteraction(map!, userViewModel.Options);
+            await atlasMap!.SetUserInteraction(userViewModel.Options);
         }
         catch (Exception ex)
         {
@@ -126,10 +126,11 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -146,13 +147,13 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             ResetViewModels();
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
-            await atlasInterop.Map.SetStyle(map, styleViewModel.Options);
-            await atlasInterop.Map.SetUserInteraction(map, userViewModel.Options);
+            await atlasMap.SetCamera(mapOptions.Camera);
+            await atlasMap.SetStyle(styleViewModel.Options);
+            await atlasMap.SetUserInteraction(userViewModel.Options);
         }
         catch (Exception ex)
         {

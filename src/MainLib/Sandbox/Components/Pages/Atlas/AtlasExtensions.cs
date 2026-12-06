@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 
 namespace Sandbox.Components.Pages.Atlas
 {
-    internal static class MapExtensions
+    internal static class AtlasExtensions
     {
         private static readonly JsonSerializerOptions jsonMinOptionsWriteIndented = new()
         {

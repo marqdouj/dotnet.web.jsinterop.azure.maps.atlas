@@ -52,7 +52,7 @@
     private readonly string height = "300px";
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
-    private MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
+    private MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private MapConfiguration? config;
     private Map? map;
     private bool mapNotReady => map == null;
@@ -252,7 +252,7 @@
                 return;
 
             config!.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config, MapExtensions.GetDefaultControls());
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {
@@ -269,7 +269,7 @@
                 return;
 
             await RemoveLayer();
-            mapOptions = MapExtensions.GetDefaultMapOptions();
+            mapOptions = AtlasExtensions.GetDefaultMapOptions();
             await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
         }
         catch (Exception ex)

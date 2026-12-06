@@ -26,12 +26,12 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Spatial
         int padding = 50)
     {
         /// <summary>
-        /// Id for the DataSource that contains the route data.
+        /// Id for the MapSource that contains the route data.
         /// </summary>
         public string RouteSourceId { get; } = routeSourceId;
 
         /// <summary>
-        /// Id for the DataSource that contains the pin shape.
+        /// Id for the MapSource that contains the pin shape.
         /// </summary>
         public string PinSourceId { get; } = pinSourceId;
 

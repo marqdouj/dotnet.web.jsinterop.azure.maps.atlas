@@ -38,9 +38,9 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private bool overlay;
     private bool disabled => overlay || mapNotReady;
     private bool disabledReset => disabled || isWatching;
@@ -71,8 +71,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -88,11 +88,11 @@
     {
         try
         {
-            if (map is null) return;
+            if (atlasMap is null) return;
 
             overlay = true;
 
-            var geolocation = await atlasInterop.Geolocation.GetLocation(new GeolocationPositionOptions { EnableHighAccuracy = true });
+            var geolocation = await atlasMap.Atlas.Geolocation.GetLocation(new GeolocationPositionOptions { EnableHighAccuracy = true });
 
             if (geolocation != null)
             {
@@ -129,14 +129,14 @@
     {
         try
         {
-            if (map is null) return;
+            if (atlasMap is null) return;
             if (watch && isWatching) return;
             if (!watch && isNotWatching) return;
 
             if (watch)
             {
-                await geoLayers.Clear(map, atlasInterop);
-                watchId = await atlasInterop.Geolocation.WatchPosition(dotNetRef!, new GeolocationPositionOptions { EnableHighAccuracy = true }, nameof(NotifyWatch));
+                await geoLayers.Clear(atlasMap);
+                watchId = await atlasMap.Atlas.Geolocation.WatchPosition(dotNetRef!, new GeolocationPositionOptions { EnableHighAccuracy = true }, nameof(NotifyWatch));
                 await ToastService.ShowInfo("Waiting for first Geolocation Watch event...");
             }
             else
@@ -160,14 +160,13 @@
     {
         try
         {
-            if (map is null) return;
+            if (atlasMap is null) return;
             if (watchId.HasValue)
             {
-                await atlasInterop.Geolocation.ClearWatch(watchId.Value);
+                await atlasMap.Atlas.Geolocation.ClearWatch(watchId.Value);
                 watchId = null;
                 if (reset)
                     await ResetMap();
-                //await geoLayers.Clear(map, atlasInterop);
             }
         }
         catch (JSDisconnectedException)
@@ -177,13 +176,13 @@
 
     private async Task UpdateGeolocation(GeolocationPayload? geolocation)
     {
-        if (map == null || geolocation == null) return;
+        if (atlasMap == null || geolocation == null) return;
 
         var coordinates = geolocation.Position!.Coords!;
         var geoPosition = new GeolocationPosition { Coords = coordinates };
         var position = new Position(coordinates.Longitude, coordinates.Latitude);
-        await geoLayers.Clear(map, atlasInterop);
-        await geoLayers.AddPosition(map, atlasInterop, geoPosition);
+        await geoLayers.Clear(atlasMap);
+        await geoLayers.AddPosition(atlasMap, geoPosition);
         await ZoomTo(position, 15);
     }
 
@@ -192,7 +191,7 @@
         var camera = (CameraOptions)mapOptions.Camera!.Clone();
         camera.Center = position;
         camera.Zoom = zoom;
-        await atlasInterop.Map.SetCamera(map!, camera);
+        await atlasMap!.SetCamera(camera);
     }
 
     #endregion  
@@ -203,11 +202,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -224,12 +224,12 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await DoRemoveWatch(false);
-            await geoLayers.Clear(map, atlasInterop);
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await geoLayers.Clear(atlasMap);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -263,7 +263,7 @@
         {
             try
             {
-                await geoLayers.Add(map!, atlasInterop);
+                await geoLayers.Add(atlasMap!);
             }
             catch (Exception ex)
             {

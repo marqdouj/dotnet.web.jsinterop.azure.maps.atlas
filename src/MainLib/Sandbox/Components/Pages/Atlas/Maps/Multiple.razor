@@ -183,24 +183,25 @@
         private readonly MapConfiguration config;
         private readonly List<MapControl> controls;
         private AtlasInterop atlasInterop { get; set; }
-        private Map? map;
+        private MapInterop? atlasMap;
 
-        public bool CreateMapDisabled => !hasInterop || map != null;
-        public bool RemoveMapDisabled => !hasInterop || map == null;
+        public bool CreateMapDisabled => !hasInterop || atlasMap != null;
+        public bool RemoveMapDisabled => !hasInterop || atlasMap == null;
         private bool hasInterop => atlasInterop != null;
 
         public string MapId { get; }
-        public MapOptions? MapOptions { get; set; } = MapExtensions.GetDefaultMapOptions();
+        public MapOptions? MapOptions { get; set; } = AtlasExtensions.GetDefaultMapOptions();
 
         public async Task CreateMap()
         {
             try
             {
-                if (map != null)
+                if (atlasMap != null)
                     return;
 
                 config.MapOptions = MapOptions;
-                map = await atlasInterop.Factory.CreateMap(dotNetRef, MapId, config, controls);
+                var map = await atlasInterop.Factory.CreateMap(dotNetRef, MapId, config, controls);
+                atlasMap = new MapInterop(atlasInterop, map);
             }
             catch (Exception ex)
             {
@@ -213,11 +214,11 @@
         {
             try
             {
-                if (map == null)
+                if (atlasMap == null)
                     return;
 
-                await atlasInterop.Factory.RemoveMap(map);
-                map = null;
+                await atlasInterop.Factory.RemoveMap(atlasMap);
+                atlasMap = null;
             }
             catch (Exception ex)
             {
@@ -228,8 +229,8 @@
 
         public async ValueTask DisposeAsync()
         {
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
         }
     }
 

@@ -1,7 +1,7 @@
 import atlas from "azure-maps-control";
 import { JsHelpers } from "./common/JsHelpers";
 import { Logger, LogLevel } from "./common/Logger";
-import { MapObjectReference } from "./common";
+import { MapObjectReference, MapObjectReferenceCategory } from "./common";
 import { MapEventTarget } from "./events";
 import { MapHelpers } from "./common/MapHelpers";
 
@@ -25,7 +25,7 @@ export class Popups {
 
                 map.popups.add(popup);
                 if (getReferences)
-                    results.push(MapHelpers.createMapObjectReference(mapId, MapEventTarget.Popup, popup, info.id));
+                    results.push(MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.Popups, MapEventTarget.Popup, popup, info.id));
             }
             else {
                 Logger.logMapMessage(mapId, LogLevel.Warn, `${eventName}: Popup already exists.`, info);
@@ -46,7 +46,7 @@ export class Popups {
 
         sources.forEach(info => {
             const popup = this.#getInstance(map, info.id, popups);
-            const dnr = MapHelpers.createMapObjectReference(mapId, MapEventTarget.Popup, popup, info.id);
+            const dnr = MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.Popups, MapEventTarget.Popup, popup, info.id);
             results.push(dnr);
         });
 
@@ -123,7 +123,7 @@ export class Popups {
         map.events.add('touchstart', lyr, (e: atlas.MapTouchEvent) => this.#symbolHovered(e, mapId, info, popup, placeholders));
 
         if (getReference) {
-            return MapHelpers.createMapObjectReference(mapId, MapEventTarget.Popup, popup, info.id);
+            return MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.Popups, MapEventTarget.Popup, popup, info.id);
         }
     }
 

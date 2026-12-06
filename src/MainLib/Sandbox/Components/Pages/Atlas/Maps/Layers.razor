@@ -32,8 +32,8 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private Map? map;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
+    private MapInterop? atlasMap;
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private ILayer? layer;
     private MapSource? source;
     private bool isDataSource => (source is DataSource);
@@ -41,7 +41,7 @@
     private readonly List<LayerType?> layerTypes = Enum.GetValues<LayerType>().OrderBy(e => e.ToString()).Cast<LayerType?>().ToList();
     private LayerType? selectedLayer;
     private bool hasInterop => atlasInterop != null;
-    private bool mapNotReady => map == null;
+    private bool mapNotReady => atlasMap == null;
     private bool createLayerDisabled => !hasInterop || layer != null;
     private bool removeLayerDisabled => !hasInterop || layer == null;
 
@@ -64,8 +64,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -90,14 +90,14 @@
     {
         try
         {
-            if (map == null) return;
+            if (atlasMap == null) return;
 
             await RemoveLayer();
 
             if (selectedLayer == null)
                 return;
 
-            var results = await selectedLayer.AddDefaultLayer(atlasInterop, map, DataService);
+            var results = await selectedLayer.AddDefaultLayer(atlasMap, DataService);
             source = results.Source;
             layer = results.Layer;
         }
@@ -112,14 +112,14 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             if (layer != null)
-                await atlasInterop.Layers.Remove(map, layer.Id);
+                await atlasMap.Layers.Remove(layer.Id);
 
             if (source != null)
-                await atlasInterop.Sources.Remove(map, source.Id);
+                await atlasMap.Sources.Remove(source.Id);
 
             source = null;
             layer = null;
@@ -135,11 +135,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
-            config?.MapOptions = MapExtensions.GetDefaultMapOptions();
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            config?.MapOptions = AtlasExtensions.GetDefaultMapOptions();
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -156,11 +157,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await SelectedLayerChanged(null);
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {

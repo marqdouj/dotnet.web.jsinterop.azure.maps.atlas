@@ -17,23 +17,23 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         /// </summary>
         public GeolocationLayers()
         {
-            //Render point or MultiPoint in position Layer.
+            //Render point or MultiPoint in position MapLayer.
             PositionLayer.Options = new() { Filter = DDSBuilder.GeometryFilter([new(GeoJson.GeometryType.Point), new(GeoJson.GeometryType.MultiPoint)]) };
             AccuracyLayer.Options = new() { FillColor = "rgba(0, 153, 255, 0.5)" };
         }
 
         /// <summary>
-        /// Layer that displays the geolocation positions.
+        /// MapLayer that displays the geolocation positions.
         /// </summary>
         public SymbolLayer PositionLayer { get; } = new() { Id = "positionLayer" };
 
         /// <summary>
-        /// Layer that displays the geolocation accuracy circle for each position.
+        /// MapLayer that displays the geolocation accuracy circle for each position.
         /// </summary>
         public PolygonLayer AccuracyLayer { get; } = new() { Id = "accuracyLayer" };
 
         /// <summary>
-        /// DataSource for the layers.
+        /// MapSource for the layers.
         /// </summary>
         public DataSource DataSource { get; } = new() { Id = "geolocationSource" };
 
@@ -50,7 +50,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         /// <summary>
         /// Indicates if the layers have been added to the map.
         /// </summary>
-        public bool LayersAdded(string mapId) => mapIds.Contains(mapId); 
+        public bool LayersAdded(string mapId) => mapIds.Contains(mapId);
+
+        /// <summary>
+        /// Adds the datasource and layers to the map.
+        /// </summary>
+        /// <param name="map"></param>
+        /// <returns></returns>
+        public async Task Add(MapInterop map)
+        {
+            await Add(map.Instance, map.Interop);
+        }
 
         /// <summary>
         /// Adds the datasource and layers to the map.
@@ -77,6 +87,16 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         /// Removes the datasource and layers from the map.
         /// </summary>
         /// <param name="map"></param>
+        /// <returns></returns>
+        public async Task Remove(MapInterop map)
+        {
+            await Remove(map.Instance, map.Interop);
+        }
+
+        /// <summary>
+        /// Removes the datasource and layers from the map.
+        /// </summary>
+        /// <param name="map"></param>
         /// <param name="atlasInterop"></param>
         /// <returns></returns>
         public async Task Remove(Map map, IAtlasInterop atlasInterop)
@@ -87,6 +107,33 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
             await atlasInterop.Layers.Remove(map, [PositionLayer, AccuracyLayer]);
             mapIds.Remove(map.MapId);
             await atlasInterop.Sources.Remove(map, DataSource);
+        }
+
+        /// <summary>
+        /// Adds a geolocation position to the specified map. <see cref="AddPositions(Map, IAtlasInterop, IEnumerable{GeolocationPosition}, bool)"/> for more details."/>
+        /// </summary>
+        /// <param name="map">The map interop instance.</param>
+        /// <param name="position">The geolocation position to add.</param>
+        /// <param name="showAccuracy">true to add accuracy indicators (such as circles) for positions that include accuracy information;
+        /// otherwise, false. The default is true.</param>
+        /// <returns>A IFeature object representing the added position and, if applicable, it's accuracy
+        /// indicator.</returns>
+        public async Task<IFeature> AddPosition(MapInterop map, GeolocationPosition position, bool showAccuracy = true)
+        {
+            return await AddPosition(map.Instance, map.Interop, position, showAccuracy);
+        }
+
+        /// <summary>
+        /// Adds geographic positions to the map. <see cref="AddPositions(Map, IAtlasInterop, IEnumerable{GeolocationPosition}, bool)"/>
+        /// </summary>
+        /// <param name="map">The map interop instance that receives the positions.</param>
+        /// <param name="positions">The geolocation positions to add.</param>
+        /// <param name="showAccuracy">Whether to show the accuracy of each position.</param>
+        /// <returns>A list of IFeature objects representing the added positions and, if applicable, their accuracy
+        /// indicators.</returns>
+        public async Task<List<IFeature>> AddPositions(MapInterop map, IEnumerable<GeolocationPosition> positions, bool showAccuracy = true)
+        {
+            return await AddPositions(map.Instance, map.Interop, positions, showAccuracy);
         }
 
         /// <summary>
@@ -101,7 +148,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         /// <param name="position">A geographic position to add as feature on the map.</param>
         /// <param name="showAccuracy">true to add accuracy indicators (such as circles) for positions that include accuracy information;
         /// otherwise, false. The default is true.</param>
-        /// <returns>A MapFeatureDef object representing the added position and, if applicable, it's accuracy
+        /// <returns>A IFeature object representing the added position and, if applicable, it's accuracy
         /// indicator.</returns>
         public async Task<IFeature> AddPosition(Map map, IAtlasInterop mapInterop, GeolocationPosition position, bool showAccuracy = true)
             => (await AddPositions(map, mapInterop, [position], showAccuracy)).First();
@@ -118,7 +165,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         /// <param name="positions">A collection of geographic positions to add as features on the map.</param>
         /// <param name="showAccuracy">true to add accuracy indicators (such as circles) for positions that include accuracy information;
         /// otherwise, false. The default is true.</param>
-        /// <returns>A list of MapFeatureDef objects representing the added positions and, if applicable, their accuracy
+        /// <returns>A list of IFeature objects representing the added positions and, if applicable, their accuracy
         /// indicators.</returns>
         public async Task<List<IFeature>> AddPositions(Map map, IAtlasInterop mapInterop, IEnumerable<GeolocationPosition> positions, bool showAccuracy = true)
         {
@@ -157,6 +204,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Geolocation
         {
             if (LayersAdded(map.MapId))
                 await mapInterop.Sources.DataSource.Clear(map, DataSource.Id);
+        }
+
+        /// <summary>
+        /// Clears the datasource for the layers.
+        /// </summary>
+        /// <param name="map"></param>
+        /// <returns></returns>
+        public async Task Clear(MapInterop map)
+        {
+            if (LayersAdded(map.Instance.MapId))
+                await map.Sources.DataSources.Clear(DataSource);
         }
     }
 }

@@ -37,7 +37,7 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions();
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private Map? map;
     private bool mapNotReady => map == null;
     private const string imageId = "pin-image";
@@ -156,7 +156,7 @@
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
         }
         catch (Exception ex)
         {

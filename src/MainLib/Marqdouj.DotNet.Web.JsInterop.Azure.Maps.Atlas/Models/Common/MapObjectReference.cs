@@ -1,4 +1,5 @@
 ﻿using Microsoft.JSInterop;
+using System.Text.Json.Serialization;
 
 namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common
 {
@@ -28,13 +29,28 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common
         /// The type of map object.
         /// </summary>
         string? Type { get; }
+
+        /// <summary>
+        /// The category of an Azure Maps object reference.
+        /// </summary>
+        string? Category { get; }
+
+        /// <summary>
+        /// The typed category of an Azure Maps object reference.
+        /// </summary>
+        MapObjectReferenceCategory CategoryT { get; }
     }
 
-    internal sealed class MapObjectReference : IAsyncDisposable, IMapObjectReference
+    internal class MapObjectReference : IAsyncDisposable, IMapObjectReference
     {
         public string MapId { get; set; } = default!;
 
         public string Id { get; set; } = default!;
+
+        public string? Category { get; set; }
+
+        [JsonIgnore]
+        public MapObjectReferenceCategory CategoryT => Enum.TryParse<MapObjectReferenceCategory>(Category, true, out var result) ? result : MapObjectReferenceCategory.Undefined;
 
         public string? Type { get; set; }
 
@@ -48,6 +64,23 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common
                 JsReference = null;
             }
         }
+    }
+
+    /// <summary>
+    /// The category of an Azure Maps object reference.
+    /// </summary>
+    public enum MapObjectReferenceCategory
+    {
+#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
+        Undefined,
+        Animation,
+        HtmlMarker,
+        MapSource,
+        MapLayer,
+        MapControl,
+        Popups,
+        Shape,
+#pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
     }
 
     /// <summary>

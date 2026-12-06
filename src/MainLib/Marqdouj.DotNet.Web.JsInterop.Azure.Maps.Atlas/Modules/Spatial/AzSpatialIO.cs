@@ -29,7 +29,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial
         /// Supported spatial data formats: KML, KMZ, GPX, GeoRSS, GML, spatial delimited files (CSV), GeoJSON.
         /// </summary>
         /// <param name="map"></param>
-        /// <param name="dataSource">DataSource.Id or an <see cref="IJSObjectReference"/> to a <see cref="DataSource"/></param>
+        /// <param name="dataSource">MapSource.Id or an <see cref="IJSObjectReference"/> to a <see cref="DataSource"/></param>
         /// <param name="spatialData">The spatial data string or URL to a file to read.</param>
         /// <param name="options"></param>
         /// <param name="dsReadAction"><see cref="DataSourceReadAction"/></param>

@@ -25,7 +25,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models
         public string MapId { get; }
 
         /// <summary>
-        /// <inheritdoc/>
+        ///  Disposes the <see cref="MapReference"/>.
         /// </summary>
         /// <returns></returns>
         public async ValueTask DisposeAsync()

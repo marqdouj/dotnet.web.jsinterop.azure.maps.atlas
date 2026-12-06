@@ -1,6 +1,8 @@
 import atlas from "azure-maps-control";
 import { MarkerEvents } from "../atlas";
 import { JsHelpers } from "./common/JsHelpers";
+import { MapObjectReference, MapObjectReferenceCategory } from "./common";
+import { MapHelpers } from "./common/MapHelpers";
 
 export class Markers {
     public static add(map: atlas.Map, markers?: HtmlMarker[]): void {
@@ -44,7 +46,21 @@ export class Markers {
         map.markers.clear();
     }
 
-    static getMarker(map: atlas.Map, id: string | undefined): atlas.HtmlMarker | undefined {
+    public static getMarkers(map: atlas.Map, ids: string[] | undefined): MapObjectReference[] {
+        const mapId = MapHelpers.getMapId(map);
+        const markers = map.markers.getMarkers();
+        const results = markers.map(marker => {
+            return MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.HtmlMarker, MapObjectReferenceCategory.HtmlMarker, marker);
+        });
+        
+        if (ids) {
+            return results.filter(result => result.id != null && ids.includes(result.id));
+        }
+
+        return results;
+    }
+
+    public static getMarker(map: atlas.Map, id: string | undefined): atlas.HtmlMarker | undefined {
         return this.#doGetMarker(map, id);
     }
 

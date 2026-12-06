@@ -1,5 +1,5 @@
 import * as atlas from "azure-maps-control"
-import { MapObjectReference } from "./common"
+import { MapObjectReference, MapObjectReferenceCategory } from "./common"
 import { JsHelpers } from "./common/JsHelpers";
 import { Logger, LogLevel } from "./common/Logger";
 import { MapHelpers } from "./common/MapHelpers";
@@ -85,7 +85,7 @@ export class Sources {
 
     static #getReference(mapId: string, ds?: atlas.source.Source, id?: string) {
         const type = this.#getSourceType(ds);
-        return MapHelpers.createMapObjectReference(mapId, type, ds, id ?? ds?.getId());
+        return MapHelpers.createMapObjectReference(mapId, MapObjectReferenceCategory.MapSource, type, ds, id ?? ds?.getId());
     }
 
     static #getSourceType(ds?: atlas.source.Source | undefined): string {

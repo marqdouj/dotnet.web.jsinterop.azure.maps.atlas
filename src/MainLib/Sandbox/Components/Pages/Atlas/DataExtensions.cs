@@ -19,6 +19,16 @@ namespace Sandbox.Components.Pages.Atlas
             public ILayer? Layer { get; } = layer;
         }
 
+        public static async Task<AddDefaultLayerResults> AddDefaultLayer(this LayerType? layerType, MapInterop map, IMapDataService dataService)
+        {
+            return await layerType.AddDefaultLayer(map.Interop, map.Instance, dataService);
+        }
+
+        public static async Task<AddDefaultLayerResults> AddDefaultLayer(this LayerType layerType, MapInterop map, IMapDataService dataService)
+        {
+            return await layerType.AddDefaultLayer(map.Interop, map.Instance, dataService);
+        }
+
         public static async Task<AddDefaultLayerResults> AddDefaultLayer(this LayerType layerType, IAtlasInterop atlasInterop, Map map, IMapDataService dataService)
         {
             LayerType? type = layerType;
@@ -48,7 +58,7 @@ namespace Sandbox.Components.Pages.Atlas
                 //layer.Source = source?.Id;
                 await atlasInterop!.Sources.DataSource.ImportDataFromUrl(map, (string)layer.Source!, url);
                 //layer.Source = references[0];
-                //await atlasInterop!.Sources.DataSource.ImportDataFromUrl(map, (IMapObjectReference)layer.Source!, url);
+                //await atlasInterop!.Sources.MapSource.ImportDataFromUrl(map, (IMapObjectReference)layer.Source!, url);
             }
 
             return results;

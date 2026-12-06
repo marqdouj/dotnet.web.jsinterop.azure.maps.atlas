@@ -67,9 +67,9 @@
     private DotNetObjectReference<ComponentBase>? dotNetRef;
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = MapExtensions.GetDefaultMapOptions(new Position(0, 0), 0);
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(new Position(0, 0), 0);
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private readonly Dictionary<string, string> languages = AtlasViewUI.Languages;
     private readonly Dictionary<string, string> views = AtlasViewUI.Views;
     private string? selectedLanguage;
@@ -91,9 +91,9 @@
 
             try
             {
-                apiVersion = await atlasInterop.Map.GetVersion();
-                selectedLanguage = await atlasInterop.Map.GetLanguage();
-                selectedView = await atlasInterop.Map.GetView() ?? AtlasViewUI.DefaultView;
+                apiVersion = await atlasMap!.Atlas.GetVersion();
+                selectedLanguage = await atlasMap.Atlas.GetLanguage();
+                selectedView = await atlasMap.Atlas.GetView() ?? AtlasViewUI.DefaultView;
             }
             catch (Exception ex)
             {
@@ -113,8 +113,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -130,11 +130,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, MapExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -151,11 +152,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Factory.RemoveMap(map);
-            map = null;
+            await atlasInterop.Factory.RemoveMap(atlasMap);
+            atlasMap = null;
         }
         catch (Exception ex)
         {
@@ -168,15 +169,15 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
 
             selectedLanguage = AtlasViewUI.DefaultLanguage;
-            await atlasInterop.Map.SetLanguage(selectedLanguage);
+            await atlasMap.Atlas.SetLanguage(selectedLanguage);
             selectedView = AtlasViewUI.DefaultView;
-            await atlasInterop.Map.SetView(selectedView);
+            await atlasMap.Atlas.SetView(selectedView);
             await RemoveAndCreateMap();
 
 
@@ -190,20 +191,20 @@
 
     private async Task OnLanguageChanged(string? language)
     {
-        if (map != null && !string.IsNullOrEmpty(language))
+        if (atlasMap != null && !string.IsNullOrEmpty(language))
         {
             selectedLanguage = language;
-            await atlasInterop.Map.SetLanguage(language);
+            await atlasMap.Atlas.SetLanguage(language);
             await RemoveAndCreateMap();
         }
     }
 
     private async Task OnViewChanged(string? view)
     {
-        if (map != null && !string.IsNullOrEmpty(view))
+        if (atlasMap != null && !string.IsNullOrEmpty(view))
         {
             selectedView = view;
-            await atlasInterop.Map.SetView(view);
+            await atlasMap.Atlas.SetView(view);
             await RemoveAndCreateMap();
         }
     }
