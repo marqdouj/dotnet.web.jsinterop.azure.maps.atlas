@@ -21,7 +21,6 @@ using [JS Interop](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascri
 - `Map`. Class that implments `IMapObjectReference` for the `IJSObjectReference` to the atlas map.
 - `AtlasInterop.Factory` Create/Remove instances of the azure map instance referenced by the `Map` class;
 - `MapInterop`. Class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API; which mimics (as closely as possible) the actual Azure Maps SDK API.
-  - This is a newer class and is recommended over using the `AtlasInterop` map interactions directly.
 - `Custom JSInterop`. If required, you can create your own custom *.js scripts to work with the `IJSObjectReference` for the azure map instance.
 
 ## Demo
