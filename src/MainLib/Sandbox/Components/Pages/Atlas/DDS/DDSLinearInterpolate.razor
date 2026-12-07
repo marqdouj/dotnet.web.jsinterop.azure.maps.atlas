@@ -39,8 +39,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(zoomLevel: 11.5);
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private readonly DataSource bubbleSource = LayerType.Bubble.GetDefaultSource();
     private BubbleLayer bubbleLayer = default!;
     private SymbolLayer symbolLayer = default!;
@@ -73,8 +73,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -90,11 +90,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -111,10 +112,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -151,12 +152,12 @@
                     }
                 }).ToList();
 
-                await atlasInterop.Sources.Add(map!, bubbleSource);
-                await atlasInterop.Layers.Add(map!, [bubbleLayer, symbolLayer]);
-                await atlasInterop.Features.Add(map!, bubbleSource, features);
+                await atlasMap!.Sources.Add(bubbleSource);
+                await atlasMap!.Layers.Add([bubbleLayer, symbolLayer]);
+                await atlasMap!.Sources.DataSources.Add(bubbleSource, features);
 
                 var popup = new Popup { Options = new PopupOptions { PixelOffset = new Pixel(0, -18), CloseButton = false } };
-                _ = await atlasInterop.Popups.AddHoverPopup(map!, symbolLayer!, popup, []);
+                await atlasMap!.Popups.AddHoverPopup(symbolLayer!, popup, []);
 
                 mapOptions.Camera!.Center = temperatures[1].Position;
                 await ResetMap();
