@@ -1,3 +1,4 @@
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Controls;
 using Marqdouj.DotNet.Web.JsInterop.Extensions;
 using Microsoft.JSInterop;
@@ -9,9 +10,19 @@ namespace Sandbox.CustomJs
     {
         private readonly Lazy<Task<IJSObjectReference>> moduleTask = jsRuntime.CreateModuleTask("./_content/Sandbox.CustomJs/customInterop.js");
 
+        public async ValueTask AddControls(MapInterop azmap, IEnumerable<MapControl> controls, bool useGlobalScript = false)
+        {
+            await AddControls(azmap.Instance.MapReference, controls, useGlobalScript);
+        }
+
         public async ValueTask AddControls(IJSObjectReference azmap, IEnumerable<MapControl> controls, bool useGlobalScript = false)
         {
             await moduleTask.InvokeVoidAsyncTC(GetCustomMapMethod(), azmap, controls.Cast<object>().ToList(), useGlobalScript);
+        }
+
+        public async ValueTask RemoveControls(MapInterop azmap, IEnumerable<MapControl> controls, bool useGlobalScript = false)
+        {
+            await RemoveControls(azmap.Instance.MapReference, controls, useGlobalScript);
         }
 
         public async ValueTask RemoveControls(IJSObjectReference azmap, IEnumerable<MapControl> controls, bool useGlobalScript = false)
