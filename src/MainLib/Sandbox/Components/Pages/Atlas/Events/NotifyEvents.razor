@@ -35,8 +35,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private List<MapEvent> mapEvents = default!;
     private bool multiline;
     private readonly MapEventArgsViewModelManager eventArgsManager = new();
@@ -67,8 +67,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -84,11 +84,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls(), mapEvents);
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls(), mapEvents);
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -105,10 +106,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap!.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
