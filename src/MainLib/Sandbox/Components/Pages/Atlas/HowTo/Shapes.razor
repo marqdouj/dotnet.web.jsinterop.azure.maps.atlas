@@ -81,8 +81,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private DataSource? dataSource;
     private ILayer? layer;
     private bool layerNotReady => layer == null;
@@ -123,8 +123,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -138,7 +138,7 @@
     {
         try
         {
-            shapeInfo = await atlasInterop.Sources.DataSource.GetShapeInfo(map!, dataSource!);
+            shapeInfo = await atlasMap!.Sources.DataSources.GetShapeInfo(dataSource!);
             showSummary = false;
         }
         catch (Exception ex)
@@ -152,7 +152,7 @@
     {
         try
         {
-            jsonString = await atlasInterop.Sources.DataSource.ToJsonString(map!, dataSource!);
+            jsonString = await atlasMap!.Sources.DataSources.ToJsonString(dataSource!);
             await CopyToClipboard(jsonString!);
             showSummary = false;
         }
@@ -192,7 +192,9 @@
         {
             if (dataSource is DataSource ds)
             {
-                await atlasInterop.Sources.DataSource.ToJson(map!, ds, $"{filename}.json");
+                if  (!filename.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                    filename += ".json";
+                await atlasMap!.Sources.DataSources.ToJson(ds, filename);
             }
             else
                 await ToastService.ShowError("Only a DataSource can be exported to JSON.");
@@ -208,7 +210,7 @@
     {
         try
         {
-            await atlasInterop.Map.ZoomTo(map!, shapeInfo.Center, 15);
+            await atlasMap!.ZoomTo(shapeInfo.Center, 15);
         }
         catch (Exception ex)
         {
@@ -221,7 +223,7 @@
     {
         try
         {
-            await atlasInterop.Sources.DataSource.ZoomToBBox(map!, dataSource!);
+            await atlasMap!.Sources.DataSources.ZoomToBBox(dataSource!);
         }
         catch (Exception ex)
         {
@@ -256,12 +258,12 @@
         try
         {
             await ClearMap();
-            var results = await layerType.AddDefaultLayer(atlasInterop, map!, DataService);
+            var results = await layerType.AddDefaultLayer(atlasMap!, DataService);
             dataSource = (DataSource)results.Source!;
             layer = results.Layer!;
 
             await ZoomToDataSource();
-            var camera = await atlasInterop.Map.GetCamera(map!);
+            var camera = await atlasMap!.GetCamera();
             mapOptions.Camera = camera.ToCameraOptions();
 
             if (layer.Type == LayerType.Symbol)
@@ -269,7 +271,7 @@
                 foreach (var e in events)
                     e.Source = layer.Id;
 
-                await atlasInterop.Events.Layers.Add(dotNetRef!, map!, events);
+                await atlasMap!.Events.Add(dotNetRef!, events);
             }
         }
         catch (Exception ex)
@@ -288,11 +290,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -311,8 +314,8 @@
         {
             if (dataSource == null && layer == null)
                 return;
-            await atlasInterop.Layers.Remove(map!, layer!.Id);
-            await atlasInterop.Sources.Remove(map!, dataSource!.Id);
+            await atlasMap!.Layers.Remove(layer!.Id);
+            await atlasMap!.Sources.Remove(dataSource!.Id);
             dataSource = null;
             layer = null;
             shapeInfo = null;
@@ -329,7 +332,7 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             shapeInfo = null;
@@ -338,7 +341,7 @@
             if (dataSource != null)
                 await ZoomToDataSource();
             else
-                await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+                await atlasMap!.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -365,7 +368,7 @@
         {
             var payload = e.GetPayloadItem<MousePayload>("Mouse");
             var shapeIds = payload!.Shapes!.Select(e => e.Id).ToList();
-            shapeInfo = await atlasInterop.Sources.DataSource.GetShapeInfo(map!, dataSource!, shapeIds!);
+            shapeInfo = await atlasMap!.Sources.DataSources.GetShapeInfo(dataSource!, shapeIds!);
             StateHasChanged();
         }
         catch (Exception ex)
