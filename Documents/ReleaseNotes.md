@@ -1,6 +1,8 @@
 ### [<- Go Back](../README.md)
 
 ## Release Notes
+- ### `11.2.1`. 
+  - 
 - ### `11.2.0`.
   - `IMapObjectReference`.
 	- `Category`. New property the indicates a category for the reference.
