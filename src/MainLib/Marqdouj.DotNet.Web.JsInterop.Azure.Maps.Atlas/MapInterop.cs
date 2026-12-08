@@ -34,6 +34,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
         #region Managers
 
         /// <summary>
+        /// <see cref="AnimationManager"/>
+        /// </summary>
+        public AnimationManager Animations { get; } = new(interop, instance);
+
+        /// <summary>
         /// <see cref="AtlasGlobal"/>
         /// </summary>
         public AtlasGlobal Atlas { get; } = new(interop, instance);
@@ -67,6 +72,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
         /// <see cref="SourceManager"/>
         /// </summary>
         public SourceManager Sources { get; } = new(interop, instance);
+
+        /// <summary>
+        /// <see cref="SpatialManager"/>
+        /// </summary>
+        public SpatialManager Spatial { get; } = new(interop, instance);
 
         /// <summary>
         /// <see cref="PopupManager"/>

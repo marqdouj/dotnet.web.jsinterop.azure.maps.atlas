@@ -37,4 +37,8 @@ See the `Sandbox` project for a working example of the library in action.
 
 ## Release Notes (Current)
 - ### `11.2.1`. 
-  - 
+  - `MapInterop`.
+	- `Animations`. Added animation support.
+	- `Atlas.Math`. Added support for `math` functions.
+	- `Layers`. Added support for `spatial` layers.
+	- `Spatial.IO`. Added support for `spatial io`.
