@@ -93,8 +93,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private bool animationNotReady => mapNotReady | animation == null;
     private readonly DataSource routeSource = new();
     private readonly SimpleDataLayer routeLayer = new();
@@ -144,8 +144,8 @@
             if (animation != null)
                 await animation.DisposeAsync();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -179,13 +179,13 @@
                 }
             };
 
-            await atlasInterop.ImageSprite.CreateFromTemplate(map!, image);
-            await atlasInterop.Sources.Add(map!, [routeSource, pinSource]);
+            await atlasMap!.ImageSprite.CreateFromTemplate(image);
+            await atlasMap!.Sources.Add([routeSource, pinSource]);
 
             //The order the layers are added is important.
             //We need the pin to display above the data so the routeLayer must be added first.
-            await atlasInterop.Spatial.Layers.Add(map!, routeLayer);
-            await atlasInterop.Layers.Add(map!, pinLayer);
+            await atlasMap.Layers.Add(routeLayer);
+            await atlasMap.Layers.Add(pinLayer);
         }
         catch (Exception ex)
         {
@@ -208,7 +208,7 @@
         try
         {
             if (animation == null) return;
-            await atlasInterop!.Animations.RoutePathAnimation.SetOptions(animation, new RoutePathAnimationOptions { SpeedMultiplier = speed, Map = follow ? map!.MapReference : null });
+            await atlasMap!.Animations.RoutePathAnimation.SetOptions(animation, new RoutePathAnimationOptions { SpeedMultiplier = speed, Map = follow ? atlasMap!.Instance.MapReference : null });
         }
         catch (Exception ex)
         {
@@ -234,7 +234,7 @@
         try
         {
             if (animation == null) return;
-            await atlasInterop!.Animations.RoutePathAnimation.Play(animation);
+            await atlasMap!.Animations.RoutePathAnimation.Play(animation);
         }
         catch (Exception ex)
         {
@@ -248,7 +248,7 @@
         try
         {
             if (animation == null) return;
-            await atlasInterop!.Animations.RoutePathAnimation.Pause(animation);
+            await atlasMap!.Animations.RoutePathAnimation.Pause(animation);
         }
         catch (Exception ex)
         {
@@ -262,7 +262,7 @@
         try
         {
             if (animation == null) return;
-            await atlasInterop!.Animations.RoutePathAnimation.Stop(animation);
+            await atlasMap!.Animations.RoutePathAnimation.Stop(animation);
         }
         catch (Exception ex)
         {
@@ -276,7 +276,7 @@
         try
         {
             if (animation == null) return;
-            await atlasInterop!.Animations.RoutePathAnimation.Reset(animation);
+            await atlasMap!.Animations.RoutePathAnimation.Reset(animation);
             panelInfo.Update(null);
             //await Reset();
         }
@@ -298,9 +298,9 @@
                 return;
 
             var readOptions = new SpatialDataReadOptions { GpxReadOptions = new() { CapturePathWaypoints = true } };
-            var pathOptions = new RoutePathAnimationOptions() { CaptureMetadata = true, SpeedMultiplier = speed, Map = follow ? map!.MapReference : null, ValueInterpolations = info!.ValueInterpolations, Pitch = 45, Zoom = info.Zoom };
+            var pathOptions = new RoutePathAnimationOptions() { CaptureMetadata = true, SpeedMultiplier = speed, Map = follow ? atlasMap!.Instance.MapReference : null, ValueInterpolations = info!.ValueInterpolations, Pitch = 45, Zoom = info.Zoom };
             var args = new GPSTraceRouteParameters(routeSource.Id, pinSource.Id, info.Url, info.TimestampProperty, readOptions, pathOptions, events);
-            var result = await atlasInterop!.Spatial.IO.LoadGPSTraceRoute(dotNetRef!, map!, args);
+            var result = await atlasMap!.Spatial.IO.LoadGPSTraceRoute(dotNetRef!, args);
 
             if (result.Error != null)
                 throw new Exception(result.Error.BuildMessage());
@@ -330,12 +330,12 @@
         if (animation != null)
         {
             await StopAnimation();
-            await atlasInterop.Events.Animations.Remove(map!, animation, events);
-            await atlasInterop.Animations.PlayableAnimation.DisposeAnimation(animation);
+            await atlasMap!.Events.Remove(animation, events);
+            await atlasMap.Animations.PlayableAnimation.DisposeAnimation(animation);
             animation = null; //already disposed in DisposeAnimation above.
             panelInfo.Update(null);
             StateHasChanged();
-            await atlasInterop.Sources.DataSource.Clear(map!, [routeSource, pinSource]);
+            await atlasMap.Sources.DataSources.Clear([routeSource, pinSource]);
             mapOptions = AtlasExtensions.GetDefaultMapOptions();
         }
     }
@@ -346,11 +346,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -367,13 +368,13 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await OnDatasetInfoChanged(null);
             speed = defaultSpeed;
             follow = defaultFollow;
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {

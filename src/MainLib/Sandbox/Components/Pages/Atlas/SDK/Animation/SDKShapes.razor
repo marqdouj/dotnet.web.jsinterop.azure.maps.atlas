@@ -38,8 +38,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private const string imageId = "pin-image";
     private const string featureId = "car";
     private bool follow = true;
@@ -93,8 +93,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -124,16 +124,16 @@
 
             var pointFrom = lineData[carIndex];
             var pointTo = lineData[newIndex];
-            var heading = await atlasInterop.Math.GetHeading(pointFrom, pointTo);
+            var heading = await atlasMap!.Atlas.Math.GetHeading(pointFrom, pointTo);
 
             featureProperties["heading"] = newIndex == 0 ? 90 : heading;
 
-            await atlasInterop.Features.SetProperties(map!, pinSource, featureId, featureProperties);
+            await atlasMap!.Sources.DataSources.SetProperties(pinSource, featureId, featureProperties);
 
             var options = (MapPathAnimationOptions)animationOptions.Clone();
             if (follow)
-                options.Map = map!.MapReference;
-            await atlasInterop.Animations.SetCoordinates(map!, pinSource, featureId, pointTo, options);
+                options.Map = atlasMap!.Instance.MapReference;
+            await atlasMap.Animations.SetCoordinates(pinSource, featureId, pointTo, options);
 
             carIndex = newIndex;
         }
@@ -152,11 +152,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -173,11 +174,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await MoveCar(-carIndex, reset: true); // reset car to start position
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -196,16 +197,16 @@
             try
             {
                 pinLayer.Source = pinSource.Id;
-                await atlasInterop.Sources.Add(map!, pinSource);
-                await atlasInterop.Layers.Add(map!, pinLayer);
+                await atlasMap!.Sources.Add(pinSource);
+                await atlasMap!.Layers.Add(pinLayer);
 
                 var image = new ImageTemplate(imageId, ImageTemplateName.Car);
-                await atlasInterop.ImageSprite.CreateFromTemplate(map!, image);
+                await atlasMap!.ImageSprite.CreateFromTemplate(image);
 
-                var heading = await atlasInterop.Math.GetHeading(lineData[0], lineData[1]);
+                var heading = await atlasMap.Atlas.Math.GetHeading(lineData[0], lineData[1]);
                 featureProperties["heading"] = heading;
                 var pinFeature = new Feature<Point, GeoJsonProperties?>(new Point(lineData[0]), featureProperties) { Id = featureId };
-                await atlasInterop.Features.Add(map!, pinSource, [pinFeature]);
+                await atlasMap!.Sources.DataSources.Add(pinSource, [pinFeature]);
 
                 var camera = mapOptions.Camera!;
                 camera.Center = lineData[8];

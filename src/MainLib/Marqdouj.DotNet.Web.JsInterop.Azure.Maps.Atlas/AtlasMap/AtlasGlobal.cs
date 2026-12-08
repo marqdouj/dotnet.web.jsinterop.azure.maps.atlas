@@ -25,7 +25,12 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
         /// <summary>
         /// <inheritdoc cref="GeolocationManager"/>
         /// </summary>
-        public GeolocationManager Geolocation { get; set; }
+        public GeolocationManager Geolocation { get; }
+
+        /// <summary>
+        /// <inheritdoc cref="IAtlasMath"/>
+        /// </summary>
+        public IAtlasMath Math => interop.Math;
 
         #endregion
 

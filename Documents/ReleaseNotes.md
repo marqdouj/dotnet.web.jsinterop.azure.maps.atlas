@@ -1,6 +1,12 @@
 ### [<- Go Back](../README.md)
 
 ## Release Notes
+- ### `11.2.1`. 
+  - `MapInterop`.
+	- `Animations`. Added animation support.
+	- `Atlas.Math`. Added support for `math` functions.
+	- `Layers`. Added support for `spatial` layers.
+	- `Spatial.IO`. Added support for `spatial io`.
 - ### `11.2.0`.
   - `IMapObjectReference`.
 	- `Category`. New property the indicates a category for the reference.

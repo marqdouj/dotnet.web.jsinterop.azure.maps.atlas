@@ -43,8 +43,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private DataSource? dataSource;
     private SimpleDataLayer? layer;
     private bool addLayerDisabled => mapNotReady || layer != null;
@@ -78,8 +78,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -96,23 +96,23 @@
             if (dataSource == null)
             {
                 dataSource = new();
-                await atlasInterop.Sources.Add(map!, dataSource);
+                await atlasMap!.Sources.Add(dataSource);
 
                 var options = new SpatialDataReadOptions { ZoomToBBox = false };
 
                 var url = await DataService.Examples.Spatial.GetReadUrl(SpatialGetReadUrl.Choropleth3D);
-                await atlasInterop.Spatial.IO.Read(map!, dataSource.Id, url);
+                await atlasMap.Spatial.IO.Read(dataSource.Id, url);
                 url = await DataService.Examples.Spatial.GetReadUrl(SpatialGetReadUrl.Route66Attractions);
-                await atlasInterop.Spatial.IO.Read(map!, dataSource.Id, url);
+                await atlasMap.Spatial.IO.Read(dataSource.Id, url);
 
-                var camera = await atlasInterop.Map.GetCamera(map!);
+                var camera = await atlasMap.GetCamera();
                 camera!.Zoom = 3;
-                await atlasInterop.Map.SetCamera(map!, camera.ToCameraOptions());
+                await atlasMap.SetCamera(camera.ToCameraOptions());
             }
             if (layer == null)
             {
                 layer = new() { Source = dataSource.Id, Options = new SimpleDataLayerOptions() { AllowExtrusions = true, EnablePopups = true, ShowPointTitles = false, Visible = true } };
-                await atlasInterop.Spatial.Layers.Add(map!, layer);
+                await atlasMap!.Layers.Add(layer);
             }
         }
         catch (Exception ex)
@@ -128,14 +128,14 @@
         {
             if (layer != null)
             {
-                await atlasInterop.Layers.Remove(map!, [layer.Id]);
+                await atlasMap!.Layers.Remove(layer.Id);
                 layer = null;
             }
 
             if (dataSource != null)
             {
-                await atlasInterop.Sources.DataSource.Clear(map!, [dataSource]);
-                await atlasInterop.Sources.Remove(map!, dataSource);
+                await atlasMap!.Sources.DataSources.Clear(dataSource);
+                await atlasMap!.Sources.Remove(dataSource);
                 dataSource = null;
             }
         }
@@ -155,7 +155,7 @@
             layer.OptionsT!.ShowPointTitles = GetOptionInfoValue(options, nameof(SimpleDataLayerOptions.ShowPointTitles));
             layer.OptionsT!.Visible = GetOptionInfoValue(options, nameof(SimpleDataLayerOptions.Visible));
 
-            await atlasInterop.Spatial.Layers.SetOptions(map!, layer.Id, layer.Options!);
+            await atlasMap!.Layers.SetOptions(layer, layer.Options!);
         }
         catch (Exception ex)
         {
@@ -177,11 +177,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -198,11 +199,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await RemoveLayer();
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {

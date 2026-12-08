@@ -25,7 +25,6 @@ using [JS Interop](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascri
 
 ## Demo
 See the `Sandbox` project for a working example of the library in action.
-NOTE: Some of the demos use the `MapInterop` class while others still use the `AtlasInterop` and `Map` combination for interactions. The plan is to eventually change all these interactions to use the `MapInterop` class.
 
 ## Components
 - `MapContainer`. Helper component to display the map. Use is not required, but recommended for simple control of the map display.
@@ -37,8 +36,9 @@ NOTE: Some of the demos use the `MapInterop` class while others still use the `A
 ## [Release Notes (All)](Documents/ReleaseNotes.md)
 
 ## Release Notes (Current)
-- ### `11.2.0`.
-  - `IMapObjectReference`.
-	- `Category`. New property the indicates a category for the reference.
-	- `CategoryT`. New typed property that tries to parse the category into an enum.
-  - `MapInterop`. New class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API. Tries to mimic the Azure Maps JavaScript SDK as much as possible.
+- ### `11.2.1`. 
+  - `MapInterop`.
+	- `Animations`. Added animation support.
+	- `Atlas.Math`. Added support for `math` functions.
+	- `Layers`. Added support for `spatial` layers.
+	- `Spatial.IO`. Added support for `spatial io`.
