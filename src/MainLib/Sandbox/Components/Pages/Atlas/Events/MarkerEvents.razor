@@ -47,8 +47,8 @@
     private AtlasInterop atlasInterop = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private MapConfiguration? config;
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private List<MarkerEventViewModel> markerEvents = [];
     private readonly MapEventArgsViewModelManager eventArgsManager = new();
     private bool multiline;
@@ -112,8 +112,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -141,11 +141,11 @@
 
             if (isChecked)
             {
-                await atlasInterop.Events.Markers.Add(dotNetRef!, map!, events);
+                await atlasMap!.Events.Add(dotNetRef!, events);
             }
             else
             {
-                await atlasInterop.Events.Markers.Remove(map!, events);
+                await atlasMap!.Events.Remove(events);
             }
 
             model.IsLoaded = isChecked;
@@ -176,7 +176,7 @@
                 }
             }
 
-            await atlasInterop.Events.Markers.Remove(map!, events);
+            await atlasMap!.Events.Remove(events);
 
             foreach (var item in items)
                 item.IsLoaded = false;
@@ -197,11 +197,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config!.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -214,11 +215,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await ClearEvents(true);
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap!.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -233,7 +234,7 @@
         await e.ErrorEventProcessed(Logger, ToastService);
 
         if (e.IsReadyEvent)
-            await atlasInterop!.Markers.Add(map!, markers);
+            await atlasMap!.Markers.Add(markers);
 
         eventArgsManager.Add(e);
         StateHasChanged();

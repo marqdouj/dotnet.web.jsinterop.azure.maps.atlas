@@ -47,8 +47,8 @@
     private AtlasInterop atlasInterop = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
     private MapConfiguration? config;
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private List<MapEventViewModel> mapEvents = [];
     private readonly MapEventArgsViewModelManager eventArgsManager = new();
     private bool multiline;
@@ -105,8 +105,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -126,11 +126,11 @@
             if (isChecked)
             {
                 item.MapEvent.PreventDefault = preventDefault;
-                await atlasInterop.Events.Map.Add(dotNetRef!, map!, [item.MapEvent]);
+                await atlasMap!.Events.Add(dotNetRef!, [item.MapEvent]);
             }
             else
             {
-                await atlasInterop.Events.Map.Remove(map!, [item.MapEvent]);
+                await atlasMap!.Events.Remove([item.MapEvent]);
             }
 
             item.IsLoaded = isChecked;
@@ -150,7 +150,7 @@
 
             var items = mapEvents.Where(e => e.IsLoaded);
 
-            await atlasInterop.Events.Map.Remove(map!, items.Select(i => i.MapEvent));
+            await atlasMap!.Events.Remove(items.Select(i => i.MapEvent));
 
             foreach (var item in items)
                 item.IsLoaded = false;
@@ -171,11 +171,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config!.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -188,11 +189,11 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
             await ClearEvents(true);
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap!.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {

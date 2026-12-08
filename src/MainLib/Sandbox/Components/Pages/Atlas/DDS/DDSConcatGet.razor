@@ -41,8 +41,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(zoomLevel: 11.5);
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private readonly DataSource symbolSource = LayerType.Bubble.GetDefaultSource();
     private SymbolLayer symbolLayer = default!;
     private string? ddsJSON = "";
@@ -67,8 +67,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -84,11 +84,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -105,10 +106,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -159,9 +160,9 @@
                 }
 
                 symbolLayer.Source = symbolSource.Id;
-                await atlasInterop.Sources.Add(map!, symbolSource);
-                await atlasInterop.Layers.Add(map!, symbolLayer);
-                await atlasInterop.Features.Add(map!, symbolSource, points);
+                await atlasMap!.Sources.Add(symbolSource);
+                await atlasMap!.Layers.Add(symbolLayer);
+                await atlasMap!.Sources.DataSources.Add(symbolSource, points);
 
                 mapOptions.Camera!.Center = data[1];
                 await ResetMap();

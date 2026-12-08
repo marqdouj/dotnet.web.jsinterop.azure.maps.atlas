@@ -40,8 +40,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private readonly DataSource pipelinesSource = LayerType.Line.GetDefaultSource();
     private LineLayer pipelinesLayer = default!;
     private string? ddsJSON = "";
@@ -67,8 +67,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -84,11 +84,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -105,10 +106,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -138,8 +139,8 @@
 
                 var pipelines = await DataService.GetAcmePipelines();
 
-                await atlasInterop.Sources.Add(map!, pipelinesSource);
-                await atlasInterop.Layers.Add(map!, pipelinesLayer);
+                await atlasMap!.Sources.Add(pipelinesSource);
+                await atlasMap!.Layers.Add(pipelinesLayer);
 
                 var shapeIDs = new List<string>();
 
@@ -147,21 +148,21 @@
                 {
                     foreach (var part in vpm.Parts)
                     {
-                        var id = await atlasInterop.Sources.DataSource.ImportDataFromUrl(map!, pipelinesSource.Id, part);
+                        var id = await atlasMap.Sources.DataSources.ImportDataFromUrl(pipelinesSource.Id, part);
                         shapeIDs.Add(id);
                     }
                 }
 
                 //For this example, we will zoom to the bounding box of all the shapes in the datasource.
-                //await atlasInterop.Sources.DataSource.ZoomToBBox(map!, pipelinesSource.Id);
+                //await atlasMap.Sources.DataSources.ZoomToBBox(pipelinesSource.Id);
 
                 //For this example, we will zoom to the bounding box of only the shapes we just imported.
-                await atlasInterop.Sources.DataSource.ZoomToBBox(map!, pipelinesSource, shapeIDs);
+                await atlasMap.Sources.DataSources.ZoomToBBox(pipelinesSource, shapeIDs);
 
                 //NOTE: For the purpose of this demo, either ZoomToBBox method is fine and works the same. 
                 // The first one is simpler, but the second one is more efficient if you only want to zoom to a subset of shapes in the datasource.
 
-                var cameraOptions = await atlasInterop.Map.GetCamera(map!);
+                var cameraOptions = await atlasMap.GetCamera();
                 mapOptions.Camera = cameraOptions.ToCameraOptions();
                 await ResetMap();
             }

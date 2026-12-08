@@ -39,8 +39,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private ElevationTileSource? source;
     private string? mapTilerAPIKey = default!;
     private bool elevationEnabled;
@@ -65,8 +65,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -85,9 +85,9 @@
             if (source == null) return;
 
             if (enabled)
-                await atlasInterop.Map.EnableElevation(map!, source.Id);
+                await atlasMap!.EnableElevation(source.Id);
             else 
-                await atlasInterop.Map.DisableElevation(map!);
+                await atlasMap!.DisableElevation();
 
             elevationEnabled = enabled;
         }
@@ -106,7 +106,7 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             mapOptions.Camera!.Center = new Position(-121.7269, 46.8799);
@@ -116,7 +116,8 @@
             mapOptions.Style!.Style = MapStyle.satellite_road_labels;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -133,10 +134,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -165,7 +166,7 @@
                     }
                 };
 
-                await atlasInterop.Sources.Add(map!, source);
+                await atlasMap!.Sources.Add(source);
             }
             catch (Exception ex)
             {

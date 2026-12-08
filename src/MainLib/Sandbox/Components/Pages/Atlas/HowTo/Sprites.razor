@@ -45,8 +45,8 @@
     private AtlasInterop atlasInterop = default!;
     private MapConfiguration config = default!;
     private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(zoomLevel:4.5);
-    private Map? map;
-    private bool mapNotReady => map == null;
+    private MapInterop? atlasMap;
+    private bool mapNotReady => atlasMap == null;
     private readonly List<TemplateName> templates = Enum.GetValues<ImageTemplateName>().OrderBy(e => e.ToString()).Select(e => new TemplateName(e)).ToList();
     private TemplateName? selectedTemplate;
     private ImageTemplate? image;
@@ -88,8 +88,8 @@
         {
             dotNetRef?.Dispose();
 
-            if (map != null)
-                await map.DisposeAsync();
+            if (atlasMap != null)
+                await atlasMap.DisposeAsync();
 
             if (atlasInterop != null)
                 await atlasInterop.DisposeAsync();
@@ -121,20 +121,20 @@
 
             if (useCustomImage)
             {
-                await atlasInterop.ImageSprite.Add(map!, imageId, "/img/DMNuGet.png");
+                await atlasMap!.ImageSprite.Add(imageId, "/img/DMNuGet.png");
             }
             else
             {
                 if (selectedTemplate == null)
                     return;
                 image = new ImageTemplate(imageId, selectedTemplate!.Name);
-                await atlasInterop.ImageSprite.CreateFromTemplate(map!, image);
+                await atlasMap!.ImageSprite.CreateFromTemplate(image);
             }
 
             if (pinFeature == null)
             {
                 pinFeature = new Feature<Point, GeoJsonProperties?>(new Point(mapOptions.Camera!.Center!));
-                await atlasInterop.Features.Add(map!, pinSource, [pinFeature]);
+                await atlasMap!.Sources.DataSources.Add(pinSource, [pinFeature]);
             }
         }
         catch (Exception ex)
@@ -152,10 +152,8 @@
     {
         try
         {
-            await atlasInterop.ImageSprite.Remove(map!, imageId);
+            await atlasMap!.ImageSprite.Remove(imageId);
             image = null;
-
-            //await atlasInterop.Sources.DataSource.Clear(map!, [pinSource]);
         }
         catch (Exception ex)
         {
@@ -172,11 +170,12 @@
     {
         try
         {
-            if (map != null)
+            if (atlasMap != null)
                 return;
 
             config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
+            atlasMap = new MapInterop(atlasInterop, map);
         }
         catch (Exception ex)
         {
@@ -193,10 +192,10 @@
     {
         try
         {
-            if (map == null)
+            if (atlasMap == null)
                 return;
 
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
+            await atlasMap!.SetCamera(mapOptions.Camera);
         }
         catch (Exception ex)
         {
@@ -213,8 +212,8 @@
         if (e.IsReadyEvent)
         {
             pinLayer.Source = pinSource.Id;
-            await atlasInterop.Sources.Add(map!, pinSource);
-            await atlasInterop.Layers.Add(map!, pinLayer);
+            await atlasMap!.Sources.Add(pinSource);
+            await atlasMap!.Layers.Add(pinLayer);
             await SelectedTemplateChanged(templates.FirstOrDefault(e => e.Name == ImageTemplateName.Marker_Circle));
             StateHasChanged();
         }
