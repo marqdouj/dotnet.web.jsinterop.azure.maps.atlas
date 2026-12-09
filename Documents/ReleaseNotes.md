@@ -1,6 +1,8 @@
 ### [<- Go Back](../README.md)
 
 ## Release Notes
+- ### `11.2.2`. 
+  - Update NuGet packages.
 - ### `11.2.1`. 
   - `MapInterop`.
 	- `Animations`. Added animation support.
