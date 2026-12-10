@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Options;
 using Microsoft.FluentUI.AspNetCore.Components;
 using Microsoft.JSInterop;
+using Sandbox.Services;
 
 namespace Sandbox.Components.Pages.Atlas
 {
@@ -23,6 +24,7 @@ namespace Sandbox.Components.Pages.Atlas
         [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
         [Inject] protected ILogger<T> Logger { get; set; } = default!;
         [Inject] protected IOptions<MapConfiguration> Configuration { get; set; } = default!;
+        [Inject] protected IMapDataService DataService { get; set; } = default!;
         [Inject] protected INotificationService ToastService { get; set; } = default!;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
