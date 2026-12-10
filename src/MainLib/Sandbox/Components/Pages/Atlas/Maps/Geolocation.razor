@@ -1,11 +1,6 @@
 ﻿@page "/maps-geolocation"
-@rendermode InteractiveServer
-@implements IAsyncDisposable
-@inject IOptions<MapConfiguration> Configuration
-@inject IJSRuntime JSRuntime
-@inject ILogger<Geolocation> Logger
-@inject INotificationService ToastService
-@inject IMapDataService DataService
+@rendermode InteractiveAuto
+@inherits MapPageBase<Geolocation>
 
 <MapPage Title="@title">
     <SummaryContent>
@@ -33,16 +28,9 @@
 </MapPage>
 
 @code {
-    private const string mapId = "mapGeolocation";
     private const string title = "Maps - Geolocation";
-    private DotNetObjectReference<ComponentBase>? dotNetRef;
-    private AtlasInterop atlasInterop = default!;
-    private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private MapInterop? atlasMap;
-    private bool mapNotReady => atlasMap == null;
     private bool overlay;
-    private bool disabled => overlay || mapNotReady;
+    private bool disabled => overlay || MapNotReady;
     private bool disabledReset => disabled || isWatching;
     private int? watchId;
     private bool isWatching => watchId.HasValue;
@@ -52,47 +40,17 @@
     private bool disabledGetLocation => disabled || isWatching;
     private GeolocationLayers geoLayers = new();
 
-    protected override void OnInitialized()
-    {
-        config = Configuration.GetValue(LogLevel.Trace);
-        atlasInterop = new(JSRuntime);
-        dotNetRef = DotNetObjectReference.Create<ComponentBase>(this);
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await CreateMap();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            dotNetRef?.Dispose();
-
-            if (atlasMap != null)
-                await atlasMap.DisposeAsync();
-
-            if (atlasInterop != null)
-                await atlasInterop.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
-    }
-
     #region Geolocation
 
     private async Task GetCurrentPosition()
     {
         try
         {
-            if (atlasMap is null) return;
+            if (mapInterop is null) return;
 
             overlay = true;
 
-            var geolocation = await atlasMap.Atlas.Geolocation.GetLocation(new GeolocationPositionOptions { EnableHighAccuracy = true });
+            var geolocation = await mapInterop.Atlas.Geolocation.GetLocation(new GeolocationPositionOptions { EnableHighAccuracy = true });
 
             if (geolocation != null)
             {
@@ -129,14 +87,14 @@
     {
         try
         {
-            if (atlasMap is null) return;
+            if (mapInterop is null) return;
             if (watch && isWatching) return;
             if (!watch && isNotWatching) return;
 
             if (watch)
             {
-                await geoLayers.Clear(atlasMap);
-                watchId = await atlasMap.Atlas.Geolocation.WatchPosition(dotNetRef!, new GeolocationPositionOptions { EnableHighAccuracy = true }, nameof(NotifyWatch));
+                await geoLayers.Clear(mapInterop);
+                watchId = await mapInterop.Atlas.Geolocation.WatchPosition(dotNetRef!, new GeolocationPositionOptions { EnableHighAccuracy = true }, nameof(NotifyWatch));
                 await ToastService.ShowInfo("Waiting for first Geolocation Watch event...");
             }
             else
@@ -160,10 +118,10 @@
     {
         try
         {
-            if (atlasMap is null) return;
+            if (mapInterop is null) return;
             if (watchId.HasValue)
             {
-                await atlasMap.Atlas.Geolocation.ClearWatch(watchId.Value);
+                await mapInterop.Atlas.Geolocation.ClearWatch(watchId.Value);
                 watchId = null;
                 if (reset)
                     await ResetMap();
@@ -176,60 +134,38 @@
 
     private async Task UpdateGeolocation(GeolocationPayload? geolocation)
     {
-        if (atlasMap == null || geolocation == null) return;
+        if (mapInterop == null || geolocation == null) return;
 
         var coordinates = geolocation.Position!.Coords!;
         var geoPosition = new GeolocationPosition { Coords = coordinates };
         var position = new Position(coordinates.Longitude, coordinates.Latitude);
-        await geoLayers.Clear(atlasMap);
-        await geoLayers.AddPosition(atlasMap, geoPosition);
+        await geoLayers.Clear(mapInterop);
+        await geoLayers.AddPosition(mapInterop, geoPosition);
         await ZoomTo(position, 15);
     }
 
     private async Task ZoomTo(Position position, double zoom)
     {
-        var camera = (CameraOptions)mapOptions.Camera!.Clone();
+        var camera = (CameraOptions)mapOptions!.Camera!.Clone();
         camera.Center = position;
         camera.Zoom = zoom;
-        await atlasMap!.SetCamera(camera);
+        await mapInterop!.SetCamera(camera);
     }
 
     #endregion  
 
     #region Map
 
-    private async Task CreateMap()
+    private override protected async Task ResetMap()
     {
         try
         {
-            if (atlasMap != null)
-                return;
-
-            config.MapOptions = mapOptions;
-            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
-            atlasMap = new MapInterop(atlasInterop, map);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-        finally
-        {
-            StateHasChanged();
-        }
-    }
-
-    private async Task ResetMap()
-    {
-        try
-        {
-            if (atlasMap == null)
+            if (mapInterop == null)
                 return;
 
             await DoRemoveWatch(false);
-            await geoLayers.Clear(atlasMap);
-            await atlasMap.SetCamera(mapOptions.Camera);
+            await geoLayers.Clear(mapInterop);
+            await base.ResetMap();
         }
         catch (Exception ex)
         {
@@ -255,15 +191,15 @@
     }
 
     [JSInvokable]
-    public async Task NotifyMapEvent(MapEventArgs e)
+    public override async Task NotifyMapEvent(MapEventArgs e)
     {
-        await e.ErrorEventProcessed(Logger, ToastService);
+        await base.NotifyMapEvent(e);
 
         if (e.IsReadyEvent)
         {
             try
             {
-                await geoLayers.Add(atlasMap!);
+                await geoLayers.Add(mapInterop!);
             }
             catch (Exception ex)
             {
