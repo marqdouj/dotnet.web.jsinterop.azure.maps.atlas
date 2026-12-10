@@ -35,34 +35,6 @@
     private bool addControlsDisabled => hasControls || MapNotReady;
     private bool removeControlsDisabled => !hasControls || MapNotReady;
 
-    #region Map
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-    }
-
-    [JSInvokable]
-    public override async Task NotifyMapEvent(MapEventArgs e)
-    {
-        await base.NotifyMapEvent(e);
-
-        if (e.IsReadyEvent)
-        {
-            try
-            {
-
-            }
-            catch (Exception ex)
-            {
-                Logger.LogMapError(ex);
-                await ToastService.ShowError(ex.Message);
-            }
-        }
-    }
-
-    #endregion
-
     private async Task AddControls()
     {
         try
