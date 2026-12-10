@@ -1,27 +1,26 @@
 ﻿@page "/maps-create"
-@rendermode InteractiveServer
-@implements IAsyncDisposable
-@inject IOptions<MapConfiguration> Configuration
-@inject IJSRuntime JSRuntime
-@inject ILogger<Create> Logger
-@inject INotificationService ToastService
+@rendermode InteractiveAuto
+@inherits MapPageBase<Create>
 
 <MapPage Title="@title">
     <SummaryContent>
         <FluentText As="TextTag.Paragraph">
-            This page demonstrates how to add/remove a map instance, and its controls.
+            This page demonstrates how to create/remove a map instance, and its controls.
         </FluentText>
     </SummaryContent>
 
     <ChildContent>
         <Toolbar>
+            <FluentButton Disabled="@MapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
+            <FluentSpacer Width="10px" />
             <FluentLabel>Map:</FluentLabel>
             <FluentButton Disabled="@createMapDisabled" IconStart="@(new Icons.Regular.Size20.Add())" Title="Add Map" OnClick="@AddMap" />
             <FluentButton Disabled="@removeMapDisabled" IconStart="@(new Icons.Regular.Size20.Delete())" Title="Remove Map" OnClick="@RemoveMap" />
-            <FluentSpacer Width="10px"/>
+            <FluentSpacer Width="10px" />
             <FluentLabel>Controls:</FluentLabel>
             <FluentButton Disabled="@addControlsDisabled" IconStart="@(new Icons.Regular.Size20.Add())" Title="Add Controls" OnClick="@AddControls" />
             <FluentButton Disabled="@removeControlsDisabled" IconStart="@(new Icons.Regular.Size20.Delete())" Title="Remove Controls" OnClick="@RemoveControls" />
+      
         </Toolbar>
 
         <MapContainer MapId="@mapId" />
@@ -29,61 +28,53 @@
 </MapPage>
 
 @code {
-    private const string mapId = "mapAddRemove";
-    private const string title = "Maps - Add/Remove";
-    private DotNetObjectReference<ComponentBase>? dotNetRef;
-    private AtlasInterop atlasInterop = default!;
-    private MapConfiguration config = default!;
-    private bool hasInterop => atlasInterop != null;
-    private MapInterop? atlasMap;
-    private bool createMapDisabled => !hasInterop || atlasMap != null;
-    private bool removeMapDisabled => !hasInterop || atlasMap == null;
-    private List<MapControl>? addedControls;
-    private bool addControlsDisabled => !hasInterop || addedControls != null || atlasMap == null;
-    private bool removeControlsDisabled => !hasInterop || addedControls == null || atlasMap == null;
+    private const string title = "Maps - Create";
+    private bool createMapDisabled => !MapNotReady;
+    private bool removeMapDisabled => MapNotReady;
+    private bool hasControls => mapControls.Count > 0;
+    private bool addControlsDisabled => hasControls || MapNotReady;
+    private bool removeControlsDisabled => !hasControls || MapNotReady;
+
+    #region Map
 
     protected override void OnInitialized()
     {
-        config = Configuration.GetValue(LogLevel.Trace);
-        atlasInterop = new(JSRuntime);
-        dotNetRef = DotNetObjectReference.Create<ComponentBase>(this);
+        base.OnInitialized();
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    [JSInvokable]
+    public override async Task NotifyMapEvent(MapEventArgs e)
     {
-        if (firstRender)
-            await AddMap();
-    }
+        await base.NotifyMapEvent(e);
 
-    public async ValueTask DisposeAsync()
-    {
-        try
+        if (e.IsReadyEvent)
         {
-            dotNetRef?.Dispose();
+            try
+            {
 
-            if (atlasMap != null)
-                await atlasMap.DisposeAsync();
-
-            if (atlasInterop != null)
-                await atlasInterop.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
+            }
+            catch (Exception ex)
+            {
+                Logger.LogMapError(ex);
+                await ToastService.ShowError(ex.Message);
+            }
         }
     }
 
-    #region Map
+    #endregion
 
     private async Task AddControls()
     {
         try
         {
+            if (hasControls)
+                return;
+
             //These are all the supported basic controls
             //Remove any controls that you don't want from the list.
-            var items = AtlasExtensions.GetDefaultControls();
+            mapControls.AddRange(AtlasExtensions.GetDefaultControls());
 
-            await atlasMap!.Controls.Add(items);
-            addedControls = items;
+            await mapInterop!.Controls.Add(mapControls);
         }
         catch (Exception ex)
         {
@@ -96,10 +87,10 @@
     {
         try
         {
-            if (addedControls != null && addedControls.Count > 0)
-                await atlasMap!.Controls.Remove(addedControls);
+            if (hasControls)
+                await mapInterop!.Controls.Remove(mapControls);
 
-            addedControls = null;
+            mapControls.Clear();
         }
         catch (Exception ex)
         {
@@ -107,50 +98,4 @@
             await ToastService.ShowError(ex.Message);
         }
     }
-
-    private async Task AddMap()
-    {
-        try
-        {
-            if (atlasMap != null)
-                return;
-
-            //overrride the global map options (if any) that were set.
-            config!.MapOptions = AtlasExtensions.GetDefaultMapOptions();
-            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config);
-            atlasMap = new MapInterop(atlasInterop, map);
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-    }
-
-    private async Task RemoveMap()
-    {
-        try
-        {
-            if (atlasMap == null)
-                return;
-
-            await atlasInterop.Factory.RemoveMap(atlasMap);
-            atlasMap = null;
-            addedControls = null;
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-    }
-
-    [JSInvokable]
-    public async Task NotifyMapEvent(MapEventArgs e)
-    {
-        await e.ErrorEventProcessed(Logger, ToastService);
-    }
-
-    #endregion
 }
