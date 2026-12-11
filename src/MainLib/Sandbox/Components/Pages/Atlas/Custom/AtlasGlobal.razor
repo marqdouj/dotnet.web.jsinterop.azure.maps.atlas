@@ -1,10 +1,6 @@
 ﻿@page "/maps-custom-atlasglobal"
-@rendermode InteractiveServer
-@implements IAsyncDisposable
-@inject IOptions<MapConfiguration> Configuration
-@inject IJSRuntime JSRuntime
-@inject ILogger<AtlasGlobal> Logger
-@inject INotificationService ToastService
+@rendermode InteractiveAuto
+@inherits MapPageBase<AtlasGlobal>
 
 <MapPage Title="@title">
     <SummaryContent>
@@ -17,7 +13,7 @@
 
     <ChildContent>
         <Toolbar>
-            <FluentButton Disabled="@mapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
+            <FluentButton Disabled="@MapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
             <FluentSpacer Width="10px" />
             <FluentLabel>Controls:</FluentLabel>
             <FluentButton Disabled="@addControlsDisabled" IconStart="@(new Icons.Regular.Size20.Add())" Title="Add Controls" OnClick="@AddControls" />
@@ -29,46 +25,27 @@
 </MapPage>
 
 @code {
-    private const string mapId = "mapCustomGlobal";
     private const string title = "Maps - Custom (Global)";
-    private DotNetObjectReference<ComponentBase>? dotNetRef;
-    private AtlasInterop atlasInterop = default!;
-    private MapConfiguration config = default!;
     private Sandbox.CustomJs.CustomInterop customInterop = default!;
-    private MapInterop? atlasMap;
-    private bool hasInterop => atlasInterop != null;
-    private bool mapNotReady => atlasMap == null;
-    private bool createMapDisabled => !hasInterop || atlasMap != null;
-    private bool removeMapDisabled => !hasInterop || atlasMap == null;
-    private List<MapControl>? addedControls;
-    private bool addControlsDisabled => !hasInterop || addedControls != null || atlasMap == null;
-    private bool removeControlsDisabled => !hasInterop || addedControls == null || atlasMap == null;
-
-    protected override void OnInitialized()
-    {
-        config = Configuration.GetValue(LogLevel.Trace);
-        atlasInterop = new(JSRuntime);
-        dotNetRef = DotNetObjectReference.Create<ComponentBase>(this);
-        customInterop = new(JSRuntime);
-    }
+    private bool createMapDisabled => !MapNotReady;
+    private bool removeMapDisabled => MapNotReady;
+    private bool hasControls => mapControls.Count > 0;
+    private bool addControlsDisabled => hasControls || MapNotReady;
+    private bool removeControlsDisabled => !hasControls || MapNotReady;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await base.OnAfterRenderAsync(firstRender);
+
         if (firstRender)
-            await CreateMap();
+            customInterop = new(JSRuntime);
     }
 
-    public async ValueTask DisposeAsync()
+    public override async ValueTask DisposeAsync()
     {
         try
         {
-            dotNetRef?.Dispose();
-
-            if (atlasMap != null)
-                await atlasMap.DisposeAsync();
-
-            if (atlasInterop != null)
-                await atlasInterop.DisposeAsync();
+            await base.DisposeAsync();
 
             if (customInterop != null)
                 await customInterop.DisposeAsync();
@@ -84,12 +61,14 @@
     {
         try
         {
+            if (hasControls)
+                return;
+
             //These are all the supported basic controls
             //Remove any controls that you don't want from the list.
-            var items = AtlasExtensions.GetDefaultControls();
+            mapControls.AddRange(AtlasExtensions.GetDefaultControls());
 
-            await customInterop.AddControls(atlasMap!, items, true);
-            addedControls = items;
+            await customInterop.AddControls(mapInterop!, mapControls, true);
         }
         catch (Exception ex)
         {
@@ -102,59 +81,16 @@
     {
         try
         {
-            if (addedControls != null)
-                await customInterop.RemoveControls(atlasMap!, addedControls, true);
-            addedControls = null;
+            if (hasControls)
+                await customInterop.RemoveControls(mapInterop!, mapControls, true);
+
+            mapControls.Clear();
         }
         catch (Exception ex)
         {
             Logger.LogMapError(ex);
             await ToastService.ShowError(ex.Message);
         }
-    }
-
-    private async Task CreateMap()
-    {
-        try
-        {
-            if (atlasMap != null)
-                return;
-
-            config!.MapOptions ??= AtlasExtensions.GetDefaultMapOptions();
-            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config);
-            atlasMap = new MapInterop(atlasInterop, map);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-        finally
-        {
-            StateHasChanged();
-        }
-    }
-
-    private async Task ResetMap()
-    {
-        try
-        {
-            if (atlasMap == null)
-                return;
-
-            await atlasMap.SetCamera(config!.MapOptions!.Camera);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-    }
-
-    [JSInvokable]
-    public async Task NotifyMapEvent(MapEventArgs e)
-    {
-        await e.ErrorEventProcessed(Logger, ToastService);
     }
 
     #endregion

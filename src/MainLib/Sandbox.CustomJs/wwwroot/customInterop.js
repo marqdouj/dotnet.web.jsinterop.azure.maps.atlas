@@ -18,6 +18,8 @@ export function addControls(azmap, controls, useGlobalScript) {
     else {
         addControlsCustom(azmap, controls);
     }
+
+    alert(`Controls added to the map: Global Script: ${useGlobalScript}`);
 }
 
 export function removeControls(azmap, controls, useGlobalScript) {
@@ -29,6 +31,8 @@ export function removeControls(azmap, controls, useGlobalScript) {
     else {
         removeControlsCustom(azmap, controls);
     }
+
+    alert(`Controls removed from the map: Global Script: ${useGlobalScript}`);
 }
 
 function addControlsGlobal(azmap, controls) {
