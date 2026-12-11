@@ -21,11 +21,19 @@ namespace Sandbox.Components.Pages.Atlas
         private protected readonly List<MapControl> mapControls = AtlasExtensions.GetDefaultControls();
         private protected bool MapNotReady => mapInterop == null;
 
+        //override in derived classes to change the log level for specific pages.
+        private protected LogLevel? PageLogLevel { get; set; }
+
         [Inject] protected IJSRuntime JSRuntime { get; set; } = default!;
         [Inject] protected ILogger<T> Logger { get; set; } = default!;
         [Inject] protected IOptions<MapConfiguration> Configuration { get; set; } = default!;
         [Inject] protected IMapDataService DataService { get; set; } = default!;
         [Inject] protected INotificationService ToastService { get; set; } = default!;
+
+        protected override void OnInitialized()
+        {
+            config = Configuration.GetValue();
+        }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -33,9 +41,8 @@ namespace Sandbox.Components.Pages.Atlas
             {
                 if (dotNetRef == null)
                 {
-                    config = Configuration.GetValue(LogLevel.Trace);
-                    atlasInterop = new(JSRuntime);
                     dotNetRef = DotNetObjectReference.Create((T)(object)this);
+                    atlasInterop = new(JSRuntime);
                 }
                 await AddMap();
             }
@@ -72,9 +79,14 @@ namespace Sandbox.Components.Pages.Atlas
                     return;
 
                 var mapConfig =(MapConfiguration)config.Clone();
+
                 //overrride the global map options if local map options are provided
                 if (mapOptions != null)
                     mapConfig.MapOptions = mapOptions;
+
+                //override the global log level if a local log level is provided
+                if (PageLogLevel != null)
+                    mapConfig.JsLogLevel = PageLogLevel;
 
                 var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, mapConfig, mapControls);
                 mapInterop = new MapInterop(atlasInterop, map);

@@ -1,11 +1,6 @@
 ﻿@page "/maps-options"
-@rendermode InteractiveServer
-@implements IAsyncDisposable
-@inject IOptions<MapConfiguration> Configuration
-@inject IJSRuntime JSRuntime
-@inject ILogger<Design> Logger
-@inject INotificationService ToastService
-@inject IMapDataService DataService
+@rendermode InteractiveAuto
+@inherits MapPageBase<Options>
 
 <MapPage Title="@title">
     <SummaryContent>
@@ -16,7 +11,7 @@
 
     <ChildContent>
         <Toolbar>
-            <FluentButton Disabled="@mapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
+            <FluentButton Disabled="@MapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
         </Toolbar>
         
         <FluentStack Style="overflow:auto">
@@ -24,12 +19,12 @@
                 <ColorText>Style</ColorText>
                 @foreach (var item in styleViewModel.Items)
                 {
-                    <FluentCheckbox Disabled="@mapNotReady" Tooltip="@item.Tooltip" Label="@item.Label" @bind-Value:get="@item.Value" @bind-Value:set="@((e) => OnStyleOptionsChanged(e, item))" />
+                    <FluentCheckbox Disabled="@MapNotReady" Tooltip="@item.Tooltip" Label="@item.Label" @bind-Value:get="@item.Value" @bind-Value:set="@((e) => OnStyleOptionsChanged(e, item))" />
                 }
                 <ColorText>User Interaction</ColorText>
                 @foreach (var item in userViewModel.Items)
                 {
-                    <FluentCheckbox Disabled="@mapNotReady" Tooltip="@item.Tooltip" Label="@item.Label" @bind-Value:get="@item.Value" @bind-Value:set="@((e) => OnUserOptionsChanged(e, item))" />
+                    <FluentCheckbox Disabled="@MapNotReady" Tooltip="@item.Tooltip" Label="@item.Label" @bind-Value:get="@item.Value" @bind-Value:set="@((e) => OnUserOptionsChanged(e, item))" />
                 }
             </FluentCard>
 
@@ -39,57 +34,25 @@
 </MapPage>
 
 @code {
-    private const string mapId = "mapOptions";
     private const string title = "Maps - Options";
     private readonly string height = "400px";
-    private DotNetObjectReference<ComponentBase>? dotNetRef;
-    private AtlasInterop atlasInterop = default!;
-    private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private MapInterop? atlasMap;
-    private bool mapNotReady => atlasMap == null;
     private StyleViewModel styleViewModel = default!;
     private UserInteractionViewModel userViewModel = default!;
 
     protected override void OnInitialized()
     {
-        config = Configuration.GetValue(LogLevel.Trace);
-        config.MapOptions = mapOptions;
-        mapOptions.Style ??= new();
-        mapOptions.UserInteraction ??= new();
-        atlasInterop = new(JSRuntime);
-        dotNetRef = DotNetObjectReference.Create<ComponentBase>(this);
+        base.OnInitialized();
 
         ResetViewModels();
+
+        mapOptions!.Style ??= new();
+        mapOptions!.UserInteraction ??= new();
     }
 
     private void ResetViewModels()
     {
-        styleViewModel = new((StyleOptions?)config.MapOptions?.Style?.Clone() ?? new());
-        userViewModel = new((UserInteractionOptions?)config.MapOptions?.UserInteraction?.Clone() ?? new());
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await CreateMap();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            dotNetRef?.Dispose();
-
-            if (atlasMap != null)
-                await atlasMap.DisposeAsync();
-
-            if (atlasInterop != null)
-                await atlasInterop.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
+        styleViewModel = new(new());
+        userViewModel = new(new());
     }
 
     private async Task OnStyleOptionsChanged(bool value, BoolPropertyViewModel vm)
@@ -97,7 +60,7 @@
         try
         {
             vm.Value = value;
-            await atlasMap!.SetStyle(styleViewModel.Options);
+            await mapInterop!.SetStyle(styleViewModel.Options);
         }
         catch (Exception ex)
         {
@@ -111,7 +74,7 @@
         try
         {
             vm.Value = value;
-            await atlasMap!.SetUserInteraction(userViewModel.Options);
+            await mapInterop!.SetUserInteraction(userViewModel.Options);
         }
         catch (Exception ex)
         {
@@ -122,50 +85,23 @@
 
     #region Map
 
-    private async Task CreateMap()
+    private protected override async Task ResetMap()
     {
         try
         {
-            if (atlasMap != null)
-                return;
-
-            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
-            atlasMap = new MapInterop(atlasInterop, map);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-        finally
-        {
-            StateHasChanged();
-        }
-    }
-
-    private async Task ResetMap()
-    {
-        try
-        {
-            if (atlasMap == null)
+            if (mapInterop == null)
                 return;
 
             ResetViewModels();
-            await atlasMap.SetCamera(mapOptions.Camera);
-            await atlasMap.SetStyle(styleViewModel.Options);
-            await atlasMap.SetUserInteraction(userViewModel.Options);
+            await mapInterop.SetStyle(styleViewModel.Options, SetOptionsAction.Replace);
+            await mapInterop.SetUserInteraction(userViewModel.Options, SetOptionsAction.Replace);
+            await base.ResetMap();
         }
         catch (Exception ex)
         {
             Logger.LogMapError(ex);
             await ToastService.ShowError(ex.Message);
         }
-    }
-
-    [JSInvokable]
-    public async Task NotifyMapEvent(MapEventArgs e)
-    {
-        await e.ErrorEventProcessed(Logger, ToastService);
     }
 
     #endregion
