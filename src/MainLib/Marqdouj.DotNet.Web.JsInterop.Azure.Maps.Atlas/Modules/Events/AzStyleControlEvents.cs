@@ -30,21 +30,39 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Events
         ValueTask Remove(Map map, IEnumerable<StyleControlEvent> events);
     }
 
-    internal class AzStyleControlEvents(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasStyleControlEvents
+    internal class AzStyleControlEvents : IAtlasStyleControlEvents
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzStyleControlEvents(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzStyleControlEvents(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask Add<T>(DotNetObjectReference<T> dotNetRef, Map map, IEnumerable<StyleControlEvent> events) where T : class
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), dotNetRef, map.MapReference, events.Cast<object>().ToList());
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), dotNetRef, map.MapReference, events.Cast<object>().ToList());
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), dotNetRef, map.MapReference, events.Cast<object>().ToList());
         }
 
         public async ValueTask Remove(Map map, IEnumerable<StyleControlEvent> events)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, events.Cast<object>().ToList());
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, events.Cast<object>().ToList());
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, events.Cast<object>().ToList());
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.StyleControlEvents.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.StyleControlEvents.GetJsModuleMethod(UseGlobal, name);
     }
 }

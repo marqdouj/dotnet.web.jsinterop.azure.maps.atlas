@@ -78,36 +78,63 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Animations
         ValueTask<IMapObjectReference?> SetCoordinates(Map map, DataSource dataSource, string shapeId, object newCoordinates, PlayableAnimationOptions? options, bool getReference = false);
     }
 
-    internal class AzAnimations(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasAnimations
+    internal class AzAnimations : IAtlasAnimations
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
 
-        public IAtlasPlayableAnimation  PlayableAnimation { get; } = new AzPlayableAnimation(moduleTask);
-        public IAtlasRoutePathAnimation RoutePathAnimation { get; } = new AzRoutePathAnimation(moduleTask);
+        public AzAnimations(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+            PlayableAnimation = new AzPlayableAnimation(moduleTask);
+            RoutePathAnimation = new AzRoutePathAnimation(moduleTask);
+        }
+
+        public AzAnimations(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+            PlayableAnimation = new AzPlayableAnimation(jsRuntime);
+            RoutePathAnimation = new AzRoutePathAnimation(jsRuntime);
+        }
+
+        public IAtlasPlayableAnimation  PlayableAnimation { get; }
+        public IAtlasRoutePathAnimation RoutePathAnimation { get; }
 
         public async ValueTask<object> ExtractRoutePoints(IJSObjectReference shapes, string? timestampProperty, bool getReference = true)
         {
+            if (UseGlobal)
+                return getReference
+                    ? await jsRuntime!.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), shapes, timestampProperty, getReference)
+                    : await jsRuntime!.InvokeAsyncTC<List<Feature<Point, object?>[]>>(GetJsInteropMethod(), shapes, timestampProperty, getReference);
+
             return getReference 
-                ? await moduleTask.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), shapes, timestampProperty, getReference)
-                : await moduleTask.InvokeAsyncTC<List<Feature<Point, object?>[]>>(GetJsInteropMethod(), shapes, timestampProperty, getReference);
+                ? await moduleTask!.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), shapes, timestampProperty, getReference)
+                : await moduleTask!.InvokeAsyncTC<List<Feature<Point, object?>[]>>(GetJsInteropMethod(), shapes, timestampProperty, getReference);
         }
 
         public async ValueTask<List<string>> GetEasingNames()
         {
-            return await moduleTask.InvokeAsyncTC<List<string>>(GetJsInteropMethod());
+            return UseGlobal
+                ? await jsRuntime!.InvokeAsyncTC<List<string>>(GetJsInteropMethod())
+                : await moduleTask!.InvokeAsyncTC<List<string>>(GetJsInteropMethod());
         }
 
         public async ValueTask<IJSObjectReference> MoveAlongRoute<T>(DotNetObjectReference<T> dotNetRef, Map map, object route, object? shape = null, RoutePathAnimationOptions? options = null, IEnumerable<AnimationEvent>? events = null) where T: class
         {
-            return await moduleTask.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), dotNetRef, map.MapReference, route, shape, options, events);
+            return UseGlobal
+                ? await jsRuntime!.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), dotNetRef, map.MapReference, route, shape, options, events)
+                : await moduleTask!.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), dotNetRef, map.MapReference, route, shape, options, events);
         }
 
         public async ValueTask<IMapObjectReference?> SetCoordinates(Map map, DataSource dataSource, string shapeId, object newCoordinates, PlayableAnimationOptions? options, bool getReference = false)
         {
-            return await moduleTask.InvokeAsyncTC<MapObjectReference?>(GetJsInteropMethod(), map.MapReference, dataSource, shapeId, newCoordinates, options, getReference);
+            return UseGlobal
+                ? await jsRuntime!.InvokeAsyncTC<MapObjectReference?>(GetJsInteropMethod(), map.MapReference, dataSource, shapeId, newCoordinates, options, getReference)
+                : await moduleTask!.InvokeAsyncTC<MapObjectReference?>(GetJsInteropMethod(), map.MapReference, dataSource, shapeId, newCoordinates, options, getReference);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Animations.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Animations.GetJsModuleMethod(UseGlobal, name);
     }
 }

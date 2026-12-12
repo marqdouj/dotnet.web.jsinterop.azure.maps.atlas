@@ -61,37 +61,58 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Data
         ValueTask<Position> FromPosition(object position);
     }
 
-    internal class AzPosition(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasPosition
+    internal class AzPosition : IAtlasPosition
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzPosition(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzPosition(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<bool> AreEqual(object pos1, object pos2, double? precision = null)
         {
-            var module = await moduleTask.Value;
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), pos1, pos2, precision);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), pos1, pos2, precision) : 
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), pos1, pos2, precision);
         }
 
         public async ValueTask<Position> FromLatLng(object latLng)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), latLng);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), latLng) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), latLng);
         }
 
         public async ValueTask<Position> FromLatLng(double lat, double lng, double? elv = null)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod($"{nameof(FromLatLng)}Values"), lat, lng, elv);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod($"{nameof(FromLatLng)}Values"), lat, lng, elv) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod($"{nameof(FromLatLng)}Values"), lat, lng, elv);
         }
 
         public async ValueTask<List<Position>> FromLatLngs(object latLng)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), latLng);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), latLng) : 
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), latLng);
         }
 
         public async ValueTask<Position> FromPosition(object position)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), position);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), position) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), position);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Position.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Position.GetJsModuleMethod(UseGlobal, name);
     }
 }

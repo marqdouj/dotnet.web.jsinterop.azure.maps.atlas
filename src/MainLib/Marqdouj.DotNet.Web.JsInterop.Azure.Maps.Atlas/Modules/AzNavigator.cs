@@ -17,17 +17,31 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask<CopyTextResult> CopyTextToClipboard(string text);
     }
 
-    internal class AzNavigator(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasNavigator
+    internal class AzNavigator : IAtlasNavigator
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzNavigator(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzNavigator(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<CopyTextResult> CopyTextToClipboard(string text)
         {
-            return await moduleTask.InvokeAsyncTC<CopyTextResult>(GetJsInteropMethod(), text);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<CopyTextResult>(GetJsInteropMethod(), text) :
+                await moduleTask!.InvokeAsyncTC<CopyTextResult>(GetJsInteropMethod(), text);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Navigator.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Navigator.GetJsModuleMethod(UseGlobal, name);
     }
 
     /// <summary>

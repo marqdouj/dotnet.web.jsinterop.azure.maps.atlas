@@ -15,11 +15,14 @@ namespace Sandbox.Components.Pages.Atlas
         private protected string mapId = $"map{typeof(T).Name}";
         private protected DotNetObjectReference<T>? dotNetRef;
         private protected MapConfiguration config = default!;
-        private protected AtlasInterop atlasInterop = default!;
+        private protected IAtlasInterop atlasInterop = default!;
         private protected MapInterop? mapInterop;
         private protected MapOptions? mapOptions = AtlasExtensions.GetDefaultMapOptions();
         private protected readonly List<MapControl> mapControls = AtlasExtensions.GetDefaultControls();
         private protected bool MapNotReady => mapInterop == null;
+
+        //override in derived classes to change which IAtlasInterop to use.
+        private protected bool UseGlobal { get; set; }
 
         //override in derived classes to change the log level for specific pages.
         private protected LogLevel? PageLogLevel { get; set; }
@@ -42,7 +45,9 @@ namespace Sandbox.Components.Pages.Atlas
                 if (dotNetRef == null)
                 {
                     dotNetRef = DotNetObjectReference.Create((T)(object)this);
-                    atlasInterop = new(JSRuntime);
+                    atlasInterop = UseGlobal ? 
+                        new AtlasGlobalInterop(JSRuntime) : 
+                        new AtlasInterop(JSRuntime);
                 }
                 await AddMap();
             }

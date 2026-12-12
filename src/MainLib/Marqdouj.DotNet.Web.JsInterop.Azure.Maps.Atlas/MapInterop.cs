@@ -13,12 +13,12 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
     /// </summary>
     /// <param name="interop">The Azure Maps JavaScript interop service.</param>
     /// <param name="instance">The map instance to manage.</param>
-    public sealed class MapInterop(AtlasInterop interop, Map instance) : IAsyncDisposable
+    public sealed class MapInterop(IAtlasInterop interop, Map instance) : IAsyncDisposable
     {
         /// <summary>
         /// <see cref="AtlasInterop"/>
         /// </summary>
-        public AtlasInterop Interop { get; } = interop;
+        public IAtlasInterop Interop { get; } = interop;
 
         /// <summary>
         /// <see cref="Map"/>

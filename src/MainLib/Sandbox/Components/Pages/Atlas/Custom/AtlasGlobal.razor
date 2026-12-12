@@ -33,6 +33,12 @@
     private bool addControlsDisabled => hasControls || MapNotReady;
     private bool removeControlsDisabled => !hasControls || MapNotReady;
 
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        UseGlobal = true;
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);

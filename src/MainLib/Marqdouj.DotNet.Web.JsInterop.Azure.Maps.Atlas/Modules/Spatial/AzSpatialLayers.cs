@@ -49,13 +49,27 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial
         ValueTask SetOptions(Map map, object layer, object options);
     }
 
-    internal class AzSpatialLayers(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasSpatialLayers
+    internal class AzSpatialLayers : IAtlasSpatialLayers
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzSpatialLayers(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzSpatialLayers(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<List<IMapObjectReference>> Add(Map map, IEnumerable<SpatialLayer> layers, bool getReferences = false)
         {
-            var items = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Cast<object>().ToList(), getReferences);
+            var items = UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Cast<object>().ToList(), getReferences) : 
+                await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Cast<object>().ToList(), getReferences);
             return [.. items.Cast<IMapObjectReference>()];
         }
 
@@ -67,20 +81,31 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial
 
         public async ValueTask<object?> GetOptions(Map map, SpatialLayerType layerType, object layer)
         {
-            return layerType switch
-            {
-                SpatialLayerType.SimpleDataLayer => await moduleTask.InvokeAsyncTC<SimpleDataLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                SpatialLayerType.OgcMapLayer => await moduleTask.InvokeAsyncTC<OgcMapLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                _ => null,
-            };
+            if (UseGlobal)
+                return layerType switch
+                {
+                    SpatialLayerType.SimpleDataLayer => await jsRuntime!.InvokeAsyncTC<SimpleDataLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    SpatialLayerType.OgcMapLayer => await jsRuntime!.InvokeAsyncTC<OgcMapLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    _ => null,
+                };
+            else
+                return layerType switch
+                {
+                    SpatialLayerType.SimpleDataLayer => await moduleTask!.InvokeAsyncTC<SimpleDataLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    SpatialLayerType.OgcMapLayer => await moduleTask!.InvokeAsyncTC<OgcMapLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    _ => null,
+                };
         }
 
         public async ValueTask SetOptions(Map map, object layer, object options)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layer, options);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layer, options);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layer, options);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.SpatialLayers.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.SpatialLayers.GetJsModuleMethod(UseGlobal, name);
     }
 }

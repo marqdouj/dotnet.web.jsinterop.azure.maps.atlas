@@ -8,10 +8,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class ImageSpriteManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal ImageSpriteManager(AtlasInterop interop, Map instance)
+        internal ImageSpriteManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

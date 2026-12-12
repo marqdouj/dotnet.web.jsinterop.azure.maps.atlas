@@ -13,10 +13,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class AnimationManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal AnimationManager(AtlasInterop interop, Map instance)
+        internal AnimationManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;
@@ -92,10 +92,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class PlayableAnimationManager 
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal PlayableAnimationManager(AtlasInterop interop, Map instance)
+        internal PlayableAnimationManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;
@@ -198,10 +198,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class RoutePathAnimationManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal RoutePathAnimationManager(AtlasInterop interop, Map instance)
+        internal RoutePathAnimationManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

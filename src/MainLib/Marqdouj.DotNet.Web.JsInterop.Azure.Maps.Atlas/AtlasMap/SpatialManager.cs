@@ -13,10 +13,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class SpatialManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal SpatialManager(AtlasInterop interop, Map instance)
+        internal SpatialManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;
@@ -34,10 +34,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class SpatialIOManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal SpatialIOManager(AtlasInterop interop, Map instance)
+        internal SpatialIOManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

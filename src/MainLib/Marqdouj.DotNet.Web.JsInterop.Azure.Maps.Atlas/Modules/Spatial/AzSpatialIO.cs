@@ -39,21 +39,38 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial
         ValueTask Read(Map map, object dataSource, string spatialData, SpatialDataReadOptions? options = null, DataSourceReadAction dsReadAction = DataSourceReadAction.add, bool zoomToBBox = true, object? padding = null);
     }
 
-    internal class AzSpatialIO(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasSpatialIO
+    internal class AzSpatialIO : IAtlasSpatialIO
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzSpatialIO(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzSpatialIO(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<GPSTraceRouteResult> LoadGPSTraceRoute<T>(DotNetObjectReference<T> dotNetRef, Map map, GPSTraceRouteParameters routeParams) where T: class
         {
-            return await moduleTask.InvokeAsyncTC<GPSTraceRouteResult>(GetJsInteropMethod(), dotNetRef, map.MapReference, routeParams);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<GPSTraceRouteResult>(GetJsInteropMethod(), dotNetRef, map.MapReference, routeParams) : 
+                await moduleTask!.InvokeAsyncTC<GPSTraceRouteResult>(GetJsInteropMethod(), dotNetRef, map.MapReference, routeParams);
         }
 
         public async ValueTask Read(Map map, object dataSource, string spatialData, SpatialDataReadOptions? options = null, DataSourceReadAction dsReadAction = DataSourceReadAction.add, bool zoomToBBox = true, object? padding = null)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, dataSource, spatialData, options, dsReadAction, zoomToBBox, padding);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, dataSource, spatialData, options, dsReadAction, zoomToBBox, padding);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, dataSource, spatialData, options, dsReadAction, zoomToBBox, padding);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.SpatialIO.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.SpatialIO.GetJsModuleMethod(UseGlobal, name);
     }
 }
