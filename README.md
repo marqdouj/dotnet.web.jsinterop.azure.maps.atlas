@@ -36,6 +36,6 @@ See the `Sandbox` project for a working example of the library in action.
 ## [Release Notes (All)](Documents/ReleaseNotes.md)
 
 ## Release Notes (Current)
-- ### `11.2.2`. 
+- ### `11.3.0`. 
   - Update NuGet packages.
   - `AtlasGlobalInterop`. New class that implements `IAtlasInterop` using the global script.
