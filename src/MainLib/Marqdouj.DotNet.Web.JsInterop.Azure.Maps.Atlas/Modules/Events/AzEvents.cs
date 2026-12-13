@@ -33,12 +33,30 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Events
         IAtlasStyleControlEvents StyleControl { get; }
     }
 
-    internal class AzEvents(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasEvents
+    internal class AzEvents : IAtlasEvents
     {
-        public IAtlasAnimationEvents Animations { get; } = new AzAnimationEvents(moduleTask);
-        public IAtlasLayerEvents Layers { get; } = new AzLayerEvents(moduleTask);
-        public IAtlasMarkerEvents Markers { get; } = new AzMarkerEvents(moduleTask);
-        public IAtlasMapEvents Map { get; } = new AzMapEvents(moduleTask);
-        public IAtlasStyleControlEvents StyleControl { get; } = new AzStyleControlEvents(moduleTask);
+        public AzEvents(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            Animations = new AzAnimationEvents(moduleTask);
+            Layers = new AzLayerEvents(moduleTask);
+            Markers = new AzMarkerEvents(moduleTask);
+            Map = new AzMapEvents(moduleTask);
+            StyleControl = new AzStyleControlEvents(moduleTask);
+        }
+
+        public AzEvents(IJSRuntime jsRuntime)
+        {
+            Animations = new AzAnimationEvents(jsRuntime);
+            Layers = new AzLayerEvents(jsRuntime);
+            Markers = new AzMarkerEvents(jsRuntime);
+            Map = new AzMapEvents(jsRuntime);
+            StyleControl = new AzStyleControlEvents(jsRuntime);
+        }
+
+        public IAtlasAnimationEvents Animations { get; }
+        public IAtlasLayerEvents Layers { get; }
+        public IAtlasMarkerEvents Markers { get; }
+        public IAtlasMapEvents Map { get; }
+        public IAtlasStyleControlEvents StyleControl { get; }
     }
 }

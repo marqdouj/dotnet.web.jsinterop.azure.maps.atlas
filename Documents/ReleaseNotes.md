@@ -1,6 +1,9 @@
 ### [<- Go Back](../README.md)
 
 ## Release Notes
+- ### 11.3.0`. 
+  - Update NuGet packages.
+  - `AtlasGlobalInterop`. New class that implements `IAtlasInterop` using the global script.
 - ### `11.2.1`. 
   - `MapInterop`.
 	- `Animations`. Added animation support.

@@ -1,5 +1,5 @@
 export function hasAtlasGlobal(throwIfNotFound) {
-    if (window.marqdoujAtlasGlobal) {
+    if (marqdoujAtlasGlobal) {
         return true;
     }
 
@@ -10,7 +10,7 @@ export function hasAtlasGlobal(throwIfNotFound) {
 }
 
 export function addControls(azmap, controls, useGlobalScript) {
-    if (useGlobalScript && hasAtlasGlobal(true)) {
+    if (useGlobalScript) {
         if (hasAtlasGlobal(true)) {
             addControlsGlobal(azmap, controls);
         }
@@ -18,10 +18,12 @@ export function addControls(azmap, controls, useGlobalScript) {
     else {
         addControlsCustom(azmap, controls);
     }
+
+    alert(`Controls added to the map: Global Script: ${useGlobalScript}`);
 }
 
 export function removeControls(azmap, controls, useGlobalScript) {
-    if (useGlobalScript && hasAtlasGlobal(true)) {
+    if (useGlobalScript) {
         if (hasAtlasGlobal(true)) {
             removeControlsGlobal(azmap, controls);
         }
@@ -29,13 +31,15 @@ export function removeControls(azmap, controls, useGlobalScript) {
     else {
         removeControlsCustom(azmap, controls);
     }
+
+    alert(`Controls removed from the map: Global Script: ${useGlobalScript}`);
 }
 
 function addControlsGlobal(azmap, controls) {
     console.info("addControlsGlobal: adding controls using the global script.");
     removeControlsGlobal(azmap, controls); //We don't want duplicates
 
-    window.marqdoujAtlasGlobal.Controls.add(azmap, controls);
+    marqdoujAtlasGlobal.Controls.add(azmap, controls);
 }
 
 function addControlsCustom(azmap, controls) {
@@ -82,7 +86,7 @@ function addControlsCustom(azmap, controls) {
 
 function removeControlsGlobal(azmap, controls) {
     console.info("removeControlsGlobal: removing controls using the global script.");
-    window.marqdoujAtlasGlobal.Controls.remove(azmap, controls, false);
+    marqdoujAtlasGlobal.Controls.remove(azmap, controls, false);
 }
 
 function removeControlsCustom(azmap, controls) {

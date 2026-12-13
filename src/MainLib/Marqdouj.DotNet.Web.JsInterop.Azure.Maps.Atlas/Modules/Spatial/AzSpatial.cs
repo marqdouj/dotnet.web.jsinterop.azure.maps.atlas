@@ -1,5 +1,4 @@
 ﻿using Microsoft.JSInterop;
-using System.Runtime.CompilerServices;
 
 namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial
 {
@@ -19,14 +18,21 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial
         IAtlasSpatialLayers Layers { get; }
     }
 
-    internal class AzSpatial(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasSpatial
+    internal class AzSpatial : IAtlasSpatial
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        public AzSpatial(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            IO = new AzSpatialIO(moduleTask);
+            Layers = new AzSpatialLayers(moduleTask);
+        }
 
-        public IAtlasSpatialIO IO { get; } = new AzSpatialIO(moduleTask);
-        public IAtlasSpatialLayers Layers { get; } = new AzSpatialLayers(moduleTask);
+        public AzSpatial(IJSRuntime jsRuntime)
+        {
+            IO = new AzSpatialIO(jsRuntime);
+            Layers = new AzSpatialLayers(jsRuntime);
+        }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Spatial.GetJsModuleMethod(name);
+        public IAtlasSpatialIO IO { get; }
+        public IAtlasSpatialLayers Layers { get; }
     }
 }

@@ -1,10 +1,6 @@
 ﻿@page "/maps-atlas-view"
-@rendermode InteractiveServer
-@implements IAsyncDisposable
-@inject IOptions<MapConfiguration> Configuration
-@inject IJSRuntime JSRuntime
-@inject ILogger<AtlasView> Logger
-@inject INotificationService ToastService
+@rendermode InteractiveAuto
+@inherits MapPageBase<AtlasView>
 
 <MapPage Title="@title">
     <SummaryContent>
@@ -31,10 +27,10 @@
 
     <ChildContent>
         <Toolbar>
-            <FluentButton Disabled="@mapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
+            <FluentButton Disabled="@MapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
             <FluentSpacer Width="15px"/>
-            <FluentLabel Disabled="@mapNotReady">Language:</FluentLabel>
-            <FluentSelect Disabled="@mapNotReady"
+            <FluentLabel Disabled="@MapNotReady">Language:</FluentLabel>
+            <FluentSelect Disabled="@MapNotReady"
                           Tooltip="Sets the default language used by the map and service modules."
                           Items="@languages"
                           TOption="KeyValuePair<string, string>"
@@ -43,8 +39,8 @@
                           OptionText="@(item => item.Value)"
                           OptionValue="@(item => item.Key)"
                           ValueChanged="@OnLanguageChanged" />
-            <FluentLabel Disabled="@mapNotReady">View:</FluentLabel>
-            <FluentSelect Disabled="@mapNotReady"
+            <FluentLabel Disabled="@MapNotReady">View:</FluentLabel>
+            <FluentSelect Disabled="@MapNotReady"
                           Tooltip="Specifies which set of geopolitically disputed borders and labels are displayed on the map."
                           Items="@views"
                           TOption="KeyValuePair<string, string>"
@@ -54,7 +50,7 @@
                           OptionValue="@(item => item.Key)"
                           ValueChanged="@OnViewChanged" />
 
-            <FluentLabel Disabled="@mapNotReady">API Version: @apiVersion</FluentLabel>
+            <FluentLabel Disabled="@MapNotReady">API Version: @apiVersion</FluentLabel>
         </Toolbar>
 
         <MapContainer MapId="@mapId" />
@@ -62,125 +58,49 @@
 </MapPage>
 
 @code {
-    private const string mapId = "mapAtlasView";
     private const string title = "Maps - Atlas View";
-    private DotNetObjectReference<ComponentBase>? dotNetRef;
-    private AtlasInterop atlasInterop = default!;
-    private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions(new Position(0, 0), 0);
-    private MapInterop? atlasMap;
-    private bool mapNotReady => atlasMap == null;
     private readonly Dictionary<string, string> languages = AtlasViewUI.Languages;
     private readonly Dictionary<string, string> views = AtlasViewUI.Views;
     private string? selectedLanguage;
     private string? selectedView;
     private string? apiVersion;
 
-    protected override void OnInitialized()
-    {
-        config = Configuration.GetValue(LogLevel.Trace);
-        atlasInterop = new(JSRuntime);
-        dotNetRef = DotNetObjectReference.Create<ComponentBase>(this);
-    }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        await base.OnAfterRenderAsync(firstRender);
+
         if (firstRender)
         {
-            await CreateMap();
-
             try
             {
-                apiVersion = await atlasMap!.Atlas.GetVersion();
-                selectedLanguage = await atlasMap.Atlas.GetLanguage();
-                selectedView = await atlasMap.Atlas.GetView() ?? AtlasViewUI.DefaultView;
+                apiVersion = await mapInterop!.Atlas.GetVersion();
+                selectedLanguage = await mapInterop.Atlas.GetLanguage();
+                selectedView = await mapInterop.Atlas.GetView() ?? AtlasViewUI.DefaultView;
             }
             catch (Exception ex)
             {
                 Logger.LogMapError(ex);
                 await ToastService.ShowError(ex.Message);
             }
-            finally
-            {
-                StateHasChanged();
-            }
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            dotNetRef?.Dispose();
-
-            if (atlasMap != null)
-                await atlasMap.DisposeAsync();
-
-            if (atlasInterop != null)
-                await atlasInterop.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
         }
     }
 
     #region Map
 
-    private async Task CreateMap()
+    private protected override async Task ResetMap()
     {
+        await base.ResetMap();
+
         try
         {
-            if (atlasMap != null)
+            if (mapInterop == null)
                 return;
-
-            config.MapOptions = mapOptions;
-            var map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
-            atlasMap = new MapInterop(atlasInterop, map);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-        finally
-        {
-            StateHasChanged();
-        }
-    }
-
-    private async Task RemoveMap()
-    {
-        try
-        {
-            if (atlasMap == null)
-                return;
-
-            await atlasInterop.Factory.RemoveMap(atlasMap);
-            atlasMap = null;
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-    }
-
-    private async Task ResetMap()
-    {
-        try
-        {
-            if (atlasMap == null)
-                return;
-
-            await atlasMap.SetCamera(mapOptions.Camera);
 
             selectedLanguage = AtlasViewUI.DefaultLanguage;
-            await atlasMap.Atlas.SetLanguage(selectedLanguage);
+            await mapInterop.Atlas.SetLanguage(selectedLanguage);
             selectedView = AtlasViewUI.DefaultView;
-            await atlasMap.Atlas.SetView(selectedView);
+            await mapInterop.Atlas.SetView(selectedView);
             await RemoveAndCreateMap();
-
-
         }
         catch (Exception ex)
         {
@@ -191,20 +111,20 @@
 
     private async Task OnLanguageChanged(string? language)
     {
-        if (atlasMap != null && !string.IsNullOrEmpty(language))
+        if (mapInterop != null && !string.IsNullOrEmpty(language))
         {
             selectedLanguage = language;
-            await atlasMap.Atlas.SetLanguage(language);
+            await mapInterop.Atlas.SetLanguage(language);
             await RemoveAndCreateMap();
         }
     }
 
     private async Task OnViewChanged(string? view)
     {
-        if (atlasMap != null && !string.IsNullOrEmpty(view))
+        if (mapInterop != null && !string.IsNullOrEmpty(view))
         {
             selectedView = view;
-            await atlasMap.Atlas.SetView(view);
+            await mapInterop.Atlas.SetView(view);
             await RemoveAndCreateMap();
         }
     }
@@ -212,13 +132,7 @@
     private async Task RemoveAndCreateMap()
     {
         await RemoveMap();
-        await CreateMap();
-    }
-
-    [JSInvokable]
-    public async Task NotifyMapEvent(MapEventArgs e)
-    {
-        await e.ErrorEventProcessed(Logger, ToastService);
+        await AddMap();
     }
 
     #endregion

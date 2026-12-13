@@ -72,20 +72,34 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Data
         ValueTask<List<Position>> ToPositions(object mercators);
     }
 
-    internal class AzMercatorPoint(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasMercatorPoint
+    internal class AzMercatorPoint : IAtlasMercatorPoint
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzMercatorPoint(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzMercatorPoint(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         #region FromPosition
 
         public async ValueTask<MercatorPoint> FromPosition(object position)
         {
-            return await moduleTask.InvokeAsyncTC<MercatorPoint>(GetJsInteropMethod(), position);
+            return await moduleTask!.InvokeAsyncTC<MercatorPoint>(GetJsInteropMethod(), position);
         }
 
         public async ValueTask<List<MercatorPoint>> FromPositions(object positions)
         {
-            return await moduleTask.InvokeAsyncTC<List<MercatorPoint>>(GetJsInteropMethod(), positions);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<MercatorPoint>>(GetJsInteropMethod(), positions) : 
+                await moduleTask!.InvokeAsyncTC<List<MercatorPoint>>(GetJsInteropMethod(), positions);
         }
 
         #endregion
@@ -94,31 +108,41 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Data
 
         public async ValueTask<Position> ToPosition(object mercator)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), mercator);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), mercator) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), mercator);
         }
 
         public async ValueTask<List<Position>> ToPositions(object mercators)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), mercators);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), mercators) : 
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), mercators);
         }
         #endregion
 
         public async ValueTask<Dictionary<string, float>> ToFloat32Array(object positions)
         {
-            return await moduleTask.InvokeAsyncTC<Dictionary<string, float>>(GetJsInteropMethod(), positions);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Dictionary<string, float>>(GetJsInteropMethod(), positions) : 
+                await moduleTask!.InvokeAsyncTC<Dictionary<string, float>>(GetJsInteropMethod(), positions);
         }
 
         public async ValueTask<double> MercatorScale(double latitude)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), latitude);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), latitude) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), latitude);
         }
 
         public async ValueTask<double> MeterInMercatorUnits(double latitude)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), latitude);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), latitude) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), latitude);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => ModuleExtensions.GetJsModuleMethod(JsModule.MercatorPoint, name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.MercatorPoint.GetJsModuleMethod(UseGlobal, name);
     }
 }

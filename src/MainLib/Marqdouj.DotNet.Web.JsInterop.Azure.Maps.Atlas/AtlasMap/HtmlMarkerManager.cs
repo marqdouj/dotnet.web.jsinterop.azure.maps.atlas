@@ -10,10 +10,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class HtmlMarkerManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal HtmlMarkerManager(AtlasInterop interop, Map instance)
+        internal HtmlMarkerManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

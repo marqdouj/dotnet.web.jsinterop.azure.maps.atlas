@@ -11,16 +11,16 @@ using [JS Interop](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascri
 - `Scripts`. This library contains two types of scripts:
   - `Module (Default)`. This is the script used by the `AtlasInterop` class.
 	- Requires no extra configuration by the user.
-  - `Global`. If desired, you can skip the `AtlasInterop` interactions and create you own custom interop scripts to work with the global script directly.
+  - `Global`. This is the script used by the `AtlasGlobalInterop` class.
 	- Requires adding the script in App.razor.
-	- See the `Sandbox` Custom JSInterop demo on it's use.
-- `AtlasInterop`. Map interop interactions are done using an instance of this class.
+- `IAtlasInterop`. Map interop interactions using this interface.
+  - `AtlasInterop`. The implementation of the `IAtlasInterop` interface that uses the module script.
+  - `AtlasGlobalInterop`. The implementation of the `IAtlasInterop` interface that uses the global script.
   - [IJSObjectReference](https://learn.microsoft.com/en-us/dotnet/api/microsoft.jsinterop.ijsobjectreference).  Some methods may return a reference to a map object. 
   - `IMapObjectReference`. Some interop interactions return an `IMapObjectReference` wrapper class for the `IJSObjectReference`.
   - IMPORTANT! Any `IJSObjectReference` or `IMapObjectReference` must be disposed when you are done using it so the browser memory used for the reference is freed.
 - `Map`. Class that implments `IMapObjectReference` for the `IJSObjectReference` to the atlas map.
-- `AtlasInterop.Factory` Create/Remove instances of the azure map instance referenced by the `Map` class;
-- `MapInterop`. Class that wraps the `AtlasInterop` and `Map` classes to provide a simpler API; which mimics (as closely as possible) the actual Azure Maps SDK API.
+- `MapInterop`. Class that wraps `IAtlasInterop` and a `Map` to provide a simpler API; which mimics (as closely as possible) the actual Azure Maps SDK API.
 - `Custom JSInterop`. If required, you can create your own custom *.js scripts to work with the `IJSObjectReference` for the azure map instance.
 
 ## Demo
@@ -36,9 +36,6 @@ See the `Sandbox` project for a working example of the library in action.
 ## [Release Notes (All)](Documents/ReleaseNotes.md)
 
 ## Release Notes (Current)
-- ### `11.2.1`. 
-  - `MapInterop`.
-	- `Animations`. Added animation support.
-	- `Atlas.Math`. Added support for `math` functions.
-	- `Layers`. Added support for `spatial` layers.
-	- `Spatial.IO`. Added support for `spatial io`.
+- ### `11.3.0`. 
+  - Update NuGet packages.
+  - `AtlasGlobalInterop`. New class that implements `IAtlasInterop` using the global script.

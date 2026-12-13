@@ -216,15 +216,30 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
         ValueTask ZoomToBBox(Map map, DataSource source, IEnumerable<string> shapeIds, object? padding = null);
     }
 
-    internal class AzDataSource(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasDataSource
+    internal class AzDataSource : IAtlasDataSource
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzDataSource(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzDataSource(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask Clear(Map map, IEnumerable<IMapObjectReference> sources)
         {
             sources.ValidateReferenceType<SourceType>();
 
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map, sources.Select(e => e.JsReference));
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sources.Select(e => e.JsReference));
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map, sources.Select(e => e.JsReference));
         }
 
         public async ValueTask Clear(Map map, IMapObjectReference source)
@@ -234,12 +249,18 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
 
         public async ValueTask Clear(Map map, IEnumerable<string> sourceIds)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sourceIds);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sourceIds);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sourceIds);
         }
 
         public async ValueTask Clear(Map map, IEnumerable<MapSource> sources)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sources.Select(e => e.Id));
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sources.Select(e => e.Id));
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, sources.Select(e => e.Id));
         }
 
         public async ValueTask Clear(Map map, string id)
@@ -249,34 +270,46 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
 
         public async ValueTask<IMapObjectReference?> GetShapeById(Map map, object source, string shapeId)
         {
-            return await moduleTask.InvokeAsyncTC<MapObjectReference?>(GetJsInteropMethod(), map.MapReference, source, shapeId);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<MapObjectReference?>(GetJsInteropMethod(), map.MapReference, source, shapeId) :
+                await moduleTask!.InvokeAsyncTC<MapObjectReference?>(GetJsInteropMethod(), map.MapReference, source, shapeId);
         }
 
         public async ValueTask<List<ShapeInfo>?> GetShapeInfo(Map map, object source, IEnumerable<string>? shapeIds = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<ShapeInfo>?>(GetJsInteropMethod(), map.MapReference, source, shapeIds);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<ShapeInfo>?>(GetJsInteropMethod(), map.MapReference, source, shapeIds) :
+                await moduleTask!.InvokeAsyncTC<List<ShapeInfo>?>(GetJsInteropMethod(), map.MapReference, source, shapeIds);
         }
 
         public async ValueTask<IMapObjectReference> GetShapes(Map map, object source)
         {
-            return await moduleTask.InvokeAsyncTC<IMapObjectReference>(GetJsInteropMethod(), map.MapReference, source);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<IMapObjectReference>(GetJsInteropMethod(), map.MapReference, source) :
+                await moduleTask!.InvokeAsyncTC<IMapObjectReference>(GetJsInteropMethod(), map.MapReference, source);
         }
 
         public async ValueTask<List<IMapObjectReference>> GetShapesById(Map map, DataSource source, IEnumerable<string> shapeIds)
         {
-            return await moduleTask.InvokeAsyncTC<List<IMapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, shapeIds);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<IMapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, shapeIds) :
+                await moduleTask!.InvokeAsyncTC<List<IMapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, shapeIds);
         }
 
         public async ValueTask<string> ImportDataFromUrl(Map map, IMapObjectReference source, string url, bool zoomToBBox = false, object? padding = null)
         {
             source.ValidateReferenceType<SourceType>(SourceType.Data);
 
-            return await moduleTask.InvokeAsyncTC<string>(GetJsInteropMethod(), map.MapReference, source.JsReference, url, zoomToBBox, padding);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<string>(GetJsInteropMethod(), map.MapReference, source.JsReference, url, zoomToBBox, padding) :
+                await moduleTask!.InvokeAsyncTC<string>(GetJsInteropMethod(), map.MapReference, source.JsReference, url, zoomToBBox, padding);
         }
 
         public async ValueTask<string> ImportDataFromUrl(Map map, string source, string url, bool zoomToBBox = false, object? padding = null)
         {
-            return await moduleTask.InvokeAsyncTC<string>(GetJsInteropMethod(), map.MapReference, source, url, zoomToBBox, padding);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<string>(GetJsInteropMethod(), map.MapReference, source, url, zoomToBBox, padding) :
+                await moduleTask!.InvokeAsyncTC<string>(GetJsInteropMethod(), map.MapReference, source, url, zoomToBBox, padding);
         }
 
         #region Options
@@ -288,7 +321,9 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
 
         public async ValueTask<DataSourceOptions?> GetOptions(Map map, string id)
         {
-            return await moduleTask.InvokeAsyncTC<DataSourceOptions?>(GetJsInteropMethod(), map.MapReference, id);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<DataSourceOptions?>(GetJsInteropMethod(), map.MapReference, id) :
+                await moduleTask!.InvokeAsyncTC<DataSourceOptions?>(GetJsInteropMethod(), map.MapReference, id);
         }
 
         public async ValueTask SetOptions(Map map, DataSource source, DataSourceOptions options, SetOptionsAction action = SetOptionsAction.Update)
@@ -298,34 +333,50 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
 
         public async ValueTask SetOptions(Map map, string id, DataSourceOptions options, SetOptionsAction action = SetOptionsAction.Update)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, options, action);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, options, action);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, options, action);
         }
 
         #endregion
 
         public async ValueTask ToJson(Map map, DataSource source, string filename)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, filename);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, filename);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, filename);
         }
 
         public async ValueTask ToJson(Map map, string id, string filename)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, filename);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, filename);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, filename);
         }
 
         public async ValueTask<string?> ToJsonString(Map map, DataSource source)
         {
-            return await moduleTask.InvokeAsyncTC<string?>(GetJsInteropMethod(), map.MapReference, source);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<string?>(GetJsInteropMethod(), map.MapReference, source) :
+                await moduleTask!.InvokeAsyncTC<string?>(GetJsInteropMethod(), map.MapReference, source);
         }
 
         public async ValueTask<string?> ToJsonString(Map map, string id)
         {
-            return await moduleTask.InvokeAsyncTC<string?>(GetJsInteropMethod(), map.MapReference, id);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<string?>(GetJsInteropMethod(), map.MapReference, id) :
+                await moduleTask!.InvokeAsyncTC<string?>(GetJsInteropMethod(), map.MapReference, id);
         }
 
         public async ValueTask ZoomToBBox(Map map, string source, object? padding = null)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, padding);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, padding);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, padding);
         }
 
         public async ValueTask ZoomToBBox(Map map, DataSource source, object? padding = null)
@@ -335,10 +386,13 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources
 
         public async ValueTask ZoomToBBox(Map map, DataSource source, IEnumerable<string> shapeIds, object? padding = null)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source.Id, padding, shapeIds);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source.Id, padding, shapeIds);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source.Id, padding, shapeIds);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.DataSource.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.DataSource.GetJsModuleMethod(UseGlobal, name);
     }
 }

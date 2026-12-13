@@ -43,28 +43,47 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask Remove(Map map, IEnumerable<MapControl> controls);
     }
 
-    internal class AzControls(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasControls
+    internal class AzControls : IAtlasControls
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzControls(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzControls(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<List<IMapObjectReference>> Add(Map map, IEnumerable<MapControl> controls, bool getReferences = false)
         {
-            var results = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, controls.Cast<object>().ToList(), getReferences);
+            var results = UseGlobal 
+                ? await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, controls.Cast<object>().ToList(), getReferences)
+                : await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, controls.Cast<object>().ToList(), getReferences);
             return [.. results.Cast<IMapObjectReference>()];
         }
 
         public async ValueTask Remove(Map map, IEnumerable<MapControl> controls)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, controls);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, controls);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, controls);
         }
 
         public async ValueTask<List<IMapObjectReference>> GetReferences(Map map, IEnumerable<MapControl> controls)
         {
-            var items = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, controls);
+            var items = UseGlobal 
+                ? await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, controls)
+                : await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, controls);
             return [.. items.Cast<IMapObjectReference>()];
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Controls.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Controls.GetJsModuleMethod(UseGlobal, name);
     }
 }

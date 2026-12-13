@@ -35,26 +35,45 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask<int?> WatchPosition(object dotNetRef, GeolocationPositionOptions? options = null, string? eventName = null);
     }
 
-    internal class AzGeolocation(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasGeolocation
+    internal class AzGeolocation : IAtlasGeolocation
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzGeolocation(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzGeolocation(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<GeolocationPayload> GetLocation(GeolocationPositionOptions? options)
         {
-            return await moduleTask.InvokeAsyncTC<GeolocationPayload>(GetJsInteropMethod(), options);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<GeolocationPayload>(GetJsInteropMethod(), options) :
+                await moduleTask!.InvokeAsyncTC<GeolocationPayload>(GetJsInteropMethod(), options);
         }
 
         public async ValueTask<int?> WatchPosition(object dotNetRef, GeolocationPositionOptions? options = null, string? eventName = null)
         {
-            return await moduleTask.InvokeAsyncTC<int?>(GetJsInteropMethod(), dotNetRef, options, eventName);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<int?>(GetJsInteropMethod(), dotNetRef, options, eventName) :
+                await moduleTask!.InvokeAsyncTC<int?>(GetJsInteropMethod(), dotNetRef, options, eventName);
         }
 
         public async ValueTask ClearWatch(int watchId)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), watchId);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), watchId);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), watchId);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Geolocation.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Geolocation.GetJsModuleMethod(UseGlobal, name);
     }
 }

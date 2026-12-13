@@ -34,12 +34,12 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
     }
 
     /// <summary>
-    /// 
+    /// Provides extension methods for working with JavaScript modules.
     /// </summary>
-    public static class ModuleExtensions
+    internal static class ModuleExtensions
     {
-        internal static string GetJsModuleMethod(this JsModule module, [CallerMemberName] string name = "")
-            => $"{module}.{name.ToJsonName()}";
+        internal static string GetJsModuleMethod(this JsModule module, bool useGlobal, [CallerMemberName] string name = "")
+            => useGlobal ? $"window.marqdoujAtlasGlobal.{module}.{name.ToJsonName()}" : $"{module}.{name.ToJsonName()}";
 
         /// <summary>
         /// first char must be lowercase

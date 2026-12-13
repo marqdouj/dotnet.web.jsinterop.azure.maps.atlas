@@ -143,47 +143,78 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask SetOptions<TOptions>(Map map, object layer, TOptions options) where TOptions : LayerOptions;
     }
 
-    internal class AzLayers(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasLayers
+    internal class AzLayers : IAtlasLayers
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzLayers(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzLayers(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<List<IMapObjectReference>> Add(Map map, IEnumerable<ILayer> layers, bool getReferences = false)
         {
-            var items = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Cast<object>().ToList(), getReferences);
+            var items = UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Cast<object>().ToList(), getReferences) :
+                await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Cast<object>().ToList(), getReferences);
             return [.. items.Cast<IMapObjectReference>()];
         }
 
         public async ValueTask<IMapObjectReference?> Add(Map map, ILayer layer, bool getReference = false)
         {
             var items = await Add(map, [layer], getReference);
+
             return items.FirstOrDefault();
         }
 
         public async ValueTask Clear(Map map)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask<List<IMapObjectReference>> GetReferences(Map map)
         {
-            var items = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference);
+            var items = UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference);
+
             return [.. items.Cast<IMapObjectReference>()];
         }
 
         public async ValueTask<List<IMapObjectReference>> GetReferences(Map map, IEnumerable<string> layerIds)
         {
-            var items = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layerIds);
+            var items = UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layerIds) :
+                await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layerIds);
+
             return [.. items.Cast<IMapObjectReference>()];
         }
 
         public async ValueTask<List<IMapObjectReference>> GetReferences(Map map, IEnumerable<ILayer> layers)
         {
-            return  await GetReferences(map, layers.Select(e => e.Id));
+            var items = UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Select(e => e.Id)) :
+                await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, layers.Select(e => e.Id));
+
+            return [.. items.Cast<IMapObjectReference>()];
         }
 
         public async ValueTask Move(Map map, string id, string? before)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, before);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, before);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, before);
         }
 
         public async ValueTask Remove(Map map, ILayer layer)
@@ -193,7 +224,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask Remove(Map map, IEnumerable<IMapObjectReference> layers)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layers.Select(e => e.JsReference));
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layers.Select(e => e.JsReference));
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layers.Select(e => e.JsReference));
+
             await layers.DisposeItems();
         }
 
@@ -204,7 +239,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask Remove(Map map, IEnumerable<string> layerIds)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layerIds);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layerIds);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layerIds);
         }
 
         public async ValueTask Remove(Map map, string id)
@@ -219,26 +257,43 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<LayerOptions?> GetOptions(Map map, LayerType layerType, object layer)
         {
-            return layerType switch
-            {
-                LayerType.Bubble => await moduleTask.InvokeAsyncTC<BubbleLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.HeatMap => await moduleTask.InvokeAsyncTC<HeatMapLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.Image => await moduleTask.InvokeAsyncTC<ImageLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.Line => await moduleTask.InvokeAsyncTC<LineLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.Polygon => await moduleTask.InvokeAsyncTC<PolygonLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.PolygonExtrusion => await moduleTask.InvokeAsyncTC<PolygonExtrusionLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.Symbol => await moduleTask.InvokeAsyncTC<SymbolLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                LayerType.Tile => await moduleTask.InvokeAsyncTC<TileLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
-                _ => null,
-            };
+            if (UseGlobal)
+                return layerType switch
+                {
+                    LayerType.Bubble => await jsRuntime!.InvokeAsyncTC<BubbleLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.HeatMap => await jsRuntime!.InvokeAsyncTC<HeatMapLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Image => await jsRuntime!.InvokeAsyncTC<ImageLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Line => await jsRuntime!.InvokeAsyncTC<LineLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Polygon => await jsRuntime!.InvokeAsyncTC<PolygonLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.PolygonExtrusion => await jsRuntime!.InvokeAsyncTC<PolygonExtrusionLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Symbol => await jsRuntime!.InvokeAsyncTC<SymbolLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Tile => await jsRuntime!.InvokeAsyncTC<TileLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    _ => null,
+                };
+            else
+                return layerType switch
+                {
+                    LayerType.Bubble => await moduleTask!.InvokeAsyncTC<BubbleLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.HeatMap => await moduleTask!.InvokeAsyncTC<HeatMapLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Image => await moduleTask!.InvokeAsyncTC<ImageLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Line => await moduleTask!.InvokeAsyncTC<LineLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Polygon => await moduleTask!.InvokeAsyncTC<PolygonLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.PolygonExtrusion => await moduleTask!.InvokeAsyncTC<PolygonExtrusionLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Symbol => await moduleTask!.InvokeAsyncTC<SymbolLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    LayerType.Tile => await moduleTask!.InvokeAsyncTC<TileLayerOptions>(GetJsInteropMethod(), map.MapReference, layer),
+                    _ => null,
+                };
         }
 
         public async ValueTask SetOptions<TOptions>(Map map, object layer, TOptions options) where TOptions : LayerOptions
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layer, options);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layer, options);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, layer, options);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Layers.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Layers.GetJsModuleMethod(UseGlobal, name);
     }
 }

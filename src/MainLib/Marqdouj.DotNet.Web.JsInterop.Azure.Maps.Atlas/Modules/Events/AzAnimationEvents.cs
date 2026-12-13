@@ -32,21 +32,39 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Events
         ValueTask Remove(Map map, IJSObjectReference target, IEnumerable<AnimationEvent> events);
     }
 
-    internal class AzAnimationEvents(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasAnimationEvents
+    internal class AzAnimationEvents : IAtlasAnimationEvents
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzAnimationEvents(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzAnimationEvents(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask Add<T>(DotNetObjectReference<T> dotNetRef, Map map, IJSObjectReference target, IEnumerable<AnimationEvent> events) where T : class
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), dotNetRef, map.MapReference, target, events.Cast<object>().ToList());
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), dotNetRef, map.MapReference, target, events.Cast<object>().ToList());
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), dotNetRef, map.MapReference, target, events.Cast<object>().ToList());
         }
 
         public async ValueTask Remove(Map map, IJSObjectReference target, IEnumerable<AnimationEvent> events)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, target, events.Cast<object>().ToList());
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, target, events.Cast<object>().ToList());
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, target, events.Cast<object>().ToList());
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.AnimationEvents.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.AnimationEvents.GetJsModuleMethod(UseGlobal, name);
     }
 }

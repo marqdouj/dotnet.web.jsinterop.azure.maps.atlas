@@ -10,10 +10,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class EventManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal EventManager(AtlasInterop interop, Map instance)
+        internal EventManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

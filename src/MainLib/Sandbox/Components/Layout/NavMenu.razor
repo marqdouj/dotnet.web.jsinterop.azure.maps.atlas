@@ -2,7 +2,7 @@
 @inject AppConfiguration AppConfig
 
 <FluentNav Id="main-menu" Width="260px" UseSingleExpanded="true">
-    @if (AppConfig.IsDevelopment && showDev)
+    @if (AppConfig.IsDevelopment && showDesign)
     {
         <FluentNavItem Href="design" IconRest="@((new Icons.Regular.Size20.DesignIdeas()))">Design</FluentNavItem>
     } 
@@ -10,7 +10,7 @@
     <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Regular.Size20.Home())" IconActive="@(new Icons.Filled.Size20.Home())">Home</FluentNavItem>
 
     <FluentNavCategory Id="maps" Title="Basic" IconRest="@((new Icons.Regular.Size20.NotePin()))" IconActive="@((new Icons.Filled.Size20.NotePin()))">
-        <FluentNavItem Href="maps-create" IconRest="@((new Icons.Regular.Size20.Map()))">Map</FluentNavItem>
+        <FluentNavItem Href="maps-create" IconRest="@((new Icons.Regular.Size20.Map()))">Maps - Create</FluentNavItem>
         <FluentNavItem Href="maps-multiple" IconRest="@((new Icons.Regular.Size20.Map()))">Maps - Multiple</FluentNavItem>
         <FluentNavItem Href="maps-geolocation" IconRest="@(new Icons.Regular.Size20.GlobeLocation())">Geolocation</FluentNavItem>
         <FluentNavItem Href="maps-layers" IconRest="@((new Icons.Regular.Size20.LayerDiagonal()))">Layers</FluentNavItem>
@@ -46,7 +46,7 @@
 
     <FluentNavItem Href="howto-summary" IconRest="@(new Icons.Regular.Size20.Info())">How To</FluentNavItem>
 
-    @if (AppConfig.IsDevelopment && showDev)
+    @if (AppConfig.IsDevelopment && showModules)
     {
         <FluentNavCategory Title="Modules" IconRest="@((new Icons.Regular.Size20.NotePin()))" IconActive="@((new Icons.Filled.Size20.NotePin()))">
             <FluentNavSectionHeader Title="Data" />
@@ -63,5 +63,6 @@
 </FluentNav>
 
 @code {
-    private bool showDev = false;
+    private bool showDesign = false;
+    private bool showModules = false;
 }

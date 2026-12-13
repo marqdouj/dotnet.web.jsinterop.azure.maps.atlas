@@ -71,46 +71,73 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask Remove(Map map, string id);
     }
 
-    internal class AzImageSprite(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasImageSprite
+    internal class AzImageSprite : IAtlasImageSprite
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzImageSprite(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzImageSprite(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<bool> CreateFromTemplate(Map map, ImageTemplate templateDef, bool removeExisting = false)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, templateDef, removeExisting);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, templateDef, removeExisting) :
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, templateDef, removeExisting);
         }
 
         public async ValueTask<bool> HasImage(Map map, ImageTemplate templateDef)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, templateDef.Id);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, templateDef.Id) :
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, templateDef.Id);
         }
 
         public async ValueTask<bool> HasImage(Map map, string id)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, id);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, id) :
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference, id);
         }
 
         public async ValueTask Add(Map map, string id, string icon, StyleImageMetadata? meta = null, bool removeExisting = false)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, icon, meta, removeExisting);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, icon, meta, removeExisting);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id, icon, meta, removeExisting);
         }
 
         public async ValueTask Clear(Map map)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask<List<string>> GetImageIds(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<List<string>>(GetJsInteropMethod(), map.MapReference);
+            return await moduleTask!.InvokeAsyncTC<List<string>>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask Remove(Map map, string id)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, id);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.ImageSprite.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.ImageSprite.GetJsModuleMethod(UseGlobal, name);
     }
 }

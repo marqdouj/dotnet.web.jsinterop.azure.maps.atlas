@@ -178,121 +178,177 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Data
         ValueTask<List<BoundingBox>> SplitOnAntimeridian(object bounds);
     }
 
-    internal class AzBoundingBox(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasBoundingBox
+    internal class AzBoundingBox : IAtlasBoundingBox
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzBoundingBox(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzBoundingBox(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<bool> ContainsPosition(object bounds, object position)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds, position);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds, position) : 
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds, position);
         }
 
         public async ValueTask<bool> CrossesAntimeridian(object bounds)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds) :
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds);
         }
 
         public async ValueTask<BoundingBox> FromBoundingBox(object data)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<BoundingBox> FromData(object data)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<BoundingBox> FromDimensions(object data, double width, double height)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data, width, height);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data, width, height) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data, width, height);
         }
 
         public async ValueTask<BoundingBox> FromEdges(double west, double south, double east, double north)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), west, south, east, north );
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), west, south, east, north) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), west, south, east, north);
         }
 
         public async ValueTask<BoundingBox> FromLatLngs(object data)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<BoundingBox> FromPositions(object data)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<Position> GetCenter(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<double> GetHeight(object data)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<Position> GetNorthEast(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<Position> GetNorthWest(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<Position> GetSouthEast(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<Position> GetSouthWest(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<double> GetNorth(object data)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<double> GetSouth(object data)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<double> GetEast(object data)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<double> GetWest(object data)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<double> GetWidth(object data)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), data) : 
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<bool> Intersect(object bounds1, object bounds2)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds1, bounds2);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds1, bounds2) : 
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), bounds1, bounds2);
         }
 
         public async ValueTask<BoundingBox> Merge(object bounds1, object bounds2)
         {
-            return await moduleTask.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), bounds1, bounds2);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), bounds1, bounds2) : 
+                await moduleTask!.InvokeAsyncTC<BoundingBox>(GetJsInteropMethod(), bounds1, bounds2);
         }
 
         public async ValueTask<List<BoundingBox>> SplitOnAntimeridian(object bounds)
         {
-            return await moduleTask.InvokeAsyncTC<List<BoundingBox>>(GetJsInteropMethod(), bounds);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<List<BoundingBox>>(GetJsInteropMethod(), bounds) : 
+                await moduleTask!.InvokeAsyncTC<List<BoundingBox>>(GetJsInteropMethod(), bounds);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.BoundingBox.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.BoundingBox.GetJsModuleMethod(UseGlobal, name);
     }
 }

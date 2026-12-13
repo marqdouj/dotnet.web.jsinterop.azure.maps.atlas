@@ -1,11 +1,6 @@
 ﻿@page "/design"
-@rendermode InteractiveServer
-@implements IAsyncDisposable
-@inject IOptions<MapConfiguration> Configuration
-@inject IJSRuntime JSRuntime
-@inject ILogger<Design> Logger
-@inject INotificationService ToastService
-@inject IMapDataService DataService
+@rendermode InteractiveAuto
+@inherits MapPageBase<Design>
 
 <MapPage Title="@title">
     <SummaryContent>
@@ -16,7 +11,16 @@
 
     <ChildContent>
         <Toolbar>
-            <FluentButton Disabled="@mapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
+            <FluentButton Disabled="@MapNotReady" IconStart="@(new Icons.Regular.Size20.ArrowReset())" Title="Reset Map" OnClick="@ResetMap" />
+            <FluentSpacer Width="10px" />
+            <FluentLabel>Map:</FluentLabel>
+            <FluentButton Disabled="@createMapDisabled" IconStart="@(new Icons.Regular.Size20.Add())" Title="Add Map" OnClick="@AddMap" />
+            <FluentButton Disabled="@removeMapDisabled" IconStart="@(new Icons.Regular.Size20.Delete())" Title="Remove Map" OnClick="@RemoveMap" />
+            <FluentSpacer Width="10px" />
+            <FluentLabel>Controls:</FluentLabel>
+            <FluentButton Disabled="@addControlsDisabled" IconStart="@(new Icons.Regular.Size20.Add())" Title="Add Controls" OnClick="@AddControls" />
+            <FluentButton Disabled="@removeControlsDisabled" IconStart="@(new Icons.Regular.Size20.Delete())" Title="Remove Controls" OnClick="@RemoveControls" />
+      
         </Toolbar>
 
         <MapContainer MapId="@mapId" />
@@ -24,109 +28,30 @@
 </MapPage>
 
 @code {
-    private const string mapId = "mapDesign";
     private const string title = "Maps - Design";
-    private DotNetObjectReference<ComponentBase>? dotNetRef;
-    private AtlasInterop atlasInterop = default!;
-    private MapConfiguration config = default!;
-    private readonly MapOptions mapOptions = AtlasExtensions.GetDefaultMapOptions();
-    private Map? map;
-    private bool mapNotReady => map == null;
-    private readonly DataSource dataSource = new();
-    private readonly LineLayer lineLayer = new LineLayer()
-    {
-        Before = "labels",
-        Options = new()
-        {
-            StrokeColor = "Blue",
-            StrokeWidth = 4,
-        }
-    };
-
-    protected override void OnInitialized()
-    {
-        config = Configuration.GetValue(LogLevel.Trace);
-        atlasInterop = new(JSRuntime);
-        dotNetRef = DotNetObjectReference.Create<ComponentBase>(this);
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await CreateMap();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try
-        {
-            dotNetRef?.Dispose();
-
-            if (map != null)
-                await map.DisposeAsync();
-
-            if (atlasInterop != null)
-                await atlasInterop.DisposeAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-        }
-    }
+    private bool createMapDisabled => !MapNotReady;
+    private bool removeMapDisabled => MapNotReady;
+    private bool hasControls => mapControls.Count > 0;
+    private bool addControlsDisabled => hasControls || MapNotReady;
+    private bool removeControlsDisabled => !hasControls || MapNotReady;
 
     #region Map
 
-    private async Task CreateMap()
+    protected override void OnInitialized()
     {
-        try
-        {
-            if (map != null)
-                return;
-
-            config.MapOptions = mapOptions;
-            map = await atlasInterop.Factory.CreateMap(dotNetRef!, mapId, config!, AtlasExtensions.GetDefaultControls());
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
-        finally
-        {
-            StateHasChanged();
-        }
-    }
-
-    private async Task ResetMap()
-    {
-        try
-        {
-            if (map == null)
-                return;
-
-            await atlasInterop.Map.SetCamera(map, mapOptions.Camera);
-        }
-        catch (Exception ex)
-        {
-            Logger.LogMapError(ex);
-            await ToastService.ShowError(ex.Message);
-        }
+        base.OnInitialized();
     }
 
     [JSInvokable]
-    public async Task NotifyMapEvent(MapEventArgs e)
+    public override async Task NotifyMapEvent(MapEventArgs e)
     {
-        await e.ErrorEventProcessed(Logger, ToastService);
+        await base.NotifyMapEvent(e);
 
         if (e.IsReadyEvent)
         {
             try
             {
-                lineLayer.Source = dataSource.Id;
-                await atlasInterop.Sources.Add(map!, dataSource);
-                await atlasInterop.Layers.Add(map!, lineLayer);
-                await atlasInterop.Sources.DataSource.ImportDataFromUrl(map!, dataSource.Id, DataService.Examples.RawUrls.Data.GeoJson.RouteNetworks.IpswichRoadNetwork);
 
-                await atlasInterop.Sources.DataSource.ZoomToBBox(map!, dataSource);
             }
             catch (Exception ex)
             {
@@ -137,4 +62,40 @@
     }
 
     #endregion
+
+    private async Task AddControls()
+    {
+        try
+        {
+            if (hasControls)
+                return;
+
+            //These are all the supported basic controls
+            //Remove any controls that you don't want from the list.
+            mapControls.AddRange(AtlasExtensions.GetDefaultControls());
+
+            await mapInterop!.Controls.Add(mapControls);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogMapError(ex);
+            await ToastService.ShowError(ex.Message);
+        }
+    }
+
+    private async Task RemoveControls()
+    {
+        try
+        {
+            if (hasControls)
+                await mapInterop!.Controls.Remove(mapControls);
+
+            mapControls.Clear();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogMapError(ex);
+            await ToastService.ShowError(ex.Message);
+        }
+    }
 }

@@ -241,20 +241,37 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask TriggerRepaint(Map map);
     }
 
-    internal class AzMap(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasMap
+    internal class AzMap : IAtlasMap
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzMap(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzMap(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         #region Camera
 
         public async ValueTask<MapCamera> GetCamera(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<MapCamera>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<MapCamera>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<MapCamera>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask SetCamera(Map map, CameraOptions? camera, CameraBoundsOptions? cameraBounds = null, AnimationOptions? animation = null)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, camera, cameraBounds, animation);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, camera, cameraBounds, animation);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, camera, cameraBounds, animation);
         }
 
         public async ValueTask ZoomTo(Map map, Position position, double zoomLevel)
@@ -268,12 +285,18 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask EnableElevation(Map map, object source, double? exaggeration = null)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, exaggeration);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, exaggeration);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, exaggeration);
         }
 
         public async ValueTask DisableElevation(Map map)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
 
         #endregion
@@ -282,12 +305,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<string> GetLanguage()
         {
-            return await moduleTask.InvokeAsyncTC<string>(GetJsInteropMethod());
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<string>(GetJsInteropMethod()) :
+                await moduleTask!.InvokeAsyncTC<string>(GetJsInteropMethod());
         }
 
         public async ValueTask SetLanguage(string language)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), language);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), language);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), language);
         }
 
         #endregion
@@ -296,12 +324,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<ServiceOptions> GetServiceOptions(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<ServiceOptions>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<ServiceOptions>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<ServiceOptions>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask SetServiceOptions(Map map, ServiceOptions options, SetOptionsAction setAction = SetOptionsAction.Update)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
         }
 
         #endregion
@@ -310,12 +343,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<StyleOptions> GetStyle(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<StyleOptions>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<StyleOptions>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<StyleOptions>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask SetStyle(Map map, StyleOptions options, SetOptionsAction setAction = SetOptionsAction.Update)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
         }
 
         #endregion
@@ -324,12 +362,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<TrafficOptions> GetTraffic(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<TrafficOptions>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<TrafficOptions>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<TrafficOptions>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask SetTraffic(Map map, TrafficOptions options, SetOptionsAction setAction = SetOptionsAction.Update)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
         }
 
         #endregion
@@ -338,12 +381,17 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<UserInteractionOptions> GetUserInteraction(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<UserInteractionOptions>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<UserInteractionOptions>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<UserInteractionOptions>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask SetUserInteraction(Map map, UserInteractionOptions options, SetOptionsAction setAction = SetOptionsAction.Update)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, options, setAction);
         }
 
         #endregion
@@ -352,56 +400,81 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask<string> GetView()
         {
-            return await moduleTask.InvokeAsyncTC<string>(GetJsInteropMethod());
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<string>(GetJsInteropMethod()) :
+                await moduleTask!.InvokeAsyncTC<string>(GetJsInteropMethod());
         }
 
         public async ValueTask SetView(string view)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), view);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), view);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), view);
         }
 
         #endregion
 
         public async ValueTask<bool> IsDisposed(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask<bool> AreTilesLoaded(Map map)
         {
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference) :
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask Clear(Map map)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask<string> GetVersion()
         {
-            return await moduleTask.InvokeAsyncTC<string>(GetJsInteropMethod());
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<string>(GetJsInteropMethod()) :
+                await moduleTask!.InvokeAsyncTC<string>(GetJsInteropMethod());
         }
 
         public async ValueTask<List<Position>> PixelsToPositions(Map map, IEnumerable<Pixel> pixels)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), map.MapReference, pixels);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), map.MapReference, pixels) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), map.MapReference, pixels);
         }
 
         public async ValueTask<List<Pixel>> PositionsToPixels(Map map, IEnumerable<Position> positions)
         {
-            return await moduleTask.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod(), map.MapReference, positions);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod(), map.MapReference, positions) :
+                await moduleTask!.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod(), map.MapReference, positions);
         }
 
         public async ValueTask Stop(Map map)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
 
         public async ValueTask TriggerRepaint(Map map)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
         }
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Map.GetJsModuleMethod(name);
+
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Map.GetJsModuleMethod(UseGlobal, name);
     }
 }

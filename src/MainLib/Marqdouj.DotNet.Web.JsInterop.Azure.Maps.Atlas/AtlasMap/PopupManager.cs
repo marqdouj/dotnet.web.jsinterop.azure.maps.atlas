@@ -10,10 +10,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class PopupManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal PopupManager(AtlasInterop interop, Map instance)
+        internal PopupManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

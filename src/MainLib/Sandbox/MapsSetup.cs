@@ -33,6 +33,9 @@ namespace Sandbox
                 //ConfigureForAnonymous(configuration, config);
             });
 
+            if (isDevelopment)
+                mapConfiguration.JsLogLevel = Microsoft.Extensions.Logging.LogLevel.Trace;
+
             return services;
         }
 

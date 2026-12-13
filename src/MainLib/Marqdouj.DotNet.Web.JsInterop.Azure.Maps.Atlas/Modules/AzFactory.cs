@@ -59,9 +59,21 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask RemoveMap(MapInterop map);
     }
 
-    internal class AzFactory(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasFactory
+    internal class AzFactory : IAtlasFactory
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzFactory(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzFactory(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<Map> CreateMap<T>(DotNetObjectReference<T> dotNetRef, string mapId, MapConfiguration configuration, IEnumerable<MapControl>? controls = null, IEnumerable<MapEvent>? events = null) where T : class
         {
@@ -71,8 +83,12 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
             try
             {
-                var mapRef = await moduleTask.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), dotNetRef, mapId, configuration, controls?.Cast<object>().ToList(), events?.Cast<object>().ToList())
-                    ?? throw new Exception($"Failed to create an atlas.Map instance where mapId = '{mapId}'.");
+                var mapRef = UseGlobal ?
+                    await jsRuntime!.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), dotNetRef, mapId, configuration, controls?.Cast<object>().ToList(), events?.Cast<object>().ToList())
+                        ?? throw new Exception($"Failed to create an atlas.Map instance where mapId = '{mapId}'.") :
+                    await moduleTask!.InvokeAsyncTC<IJSObjectReference>(GetJsInteropMethod(), dotNetRef, mapId, configuration, controls?.Cast<object>().ToList(), events?.Cast<object>().ToList())
+                        ?? throw new Exception($"Failed to create an atlas.Map instance where mapId = '{mapId}'.");
+
                 return new Map(mapRef, mapId);
             }
             catch (JSException ex)
@@ -85,7 +101,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         {
             try
             {
-                await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), logLevel);
+                if (UseGlobal)
+                    await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), logLevel);
+                else
+                    await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), logLevel);
             }
             catch (JSException ex)
             {
@@ -97,7 +116,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         {
             try
             {
-                await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+                if (UseGlobal)
+                    await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+                else
+                    await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference);
+
                 await map.DisposeAsync();
             }
             catch (JSException ex)
@@ -110,7 +133,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         {
             try
             {
-                await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.Instance.MapReference);
+                if (UseGlobal)
+                    await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.Instance.MapReference);
+                else
+                    await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.Instance.MapReference);
+
                 await map.DisposeAsync();
             }
             catch (JSException ex)
@@ -119,7 +146,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
             }
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Factory.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Factory.GetJsModuleMethod(UseGlobal, name);
     }
 }

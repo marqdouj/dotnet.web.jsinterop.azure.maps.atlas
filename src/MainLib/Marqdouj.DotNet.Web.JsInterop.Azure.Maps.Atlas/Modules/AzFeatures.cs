@@ -38,15 +38,29 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask SetProperties(Map map, object source, string shapeId, GeoJsonProperties properties);
     }
 
-    internal class AzFeatures(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasFeatures
+    internal class AzFeatures : IAtlasFeatures
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzFeatures(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzFeatures(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<List<IMapObjectReference>> Add(Map map, object source, IEnumerable<object> features, bool replace = false, bool getReferences = false)
         {
             try
             {
-                var items = await moduleTask.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, features.ToList(), replace, getReferences);
+                var items = UseGlobal ?
+                    await jsRuntime!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, features.ToList(), replace, getReferences) :
+                    await moduleTask!.InvokeAsyncTC<List<MapObjectReference>>(GetJsInteropMethod(), map.MapReference, source, features.ToList(), replace, getReferences);
                 return [.. items.Cast<IMapObjectReference>()];
             }
             catch (JSException ex)
@@ -57,10 +71,13 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
 
         public async ValueTask SetProperties(Map map, object source, string shapeId, GeoJsonProperties properties)
         {
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, shapeId, properties);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, shapeId, properties);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), map.MapReference, source, shapeId, properties);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Features.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Features.GetJsModuleMethod(UseGlobal, name);
     }
 }

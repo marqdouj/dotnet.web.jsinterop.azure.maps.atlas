@@ -23,10 +23,24 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Data
         IAtlasPosition Position { get; }
     }
 
-    internal class AzData(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasData
+    internal class AzData : IAtlasData
     {
-        public IAtlasBoundingBox BoundingBox { get; } = new AzBoundingBox(moduleTask);
-        public IAtlasMercatorPoint MercatorPoint { get; } = new AzMercatorPoint(moduleTask);
-        public IAtlasPosition Position { get; } = new AzPosition(moduleTask);
+        public AzData(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            BoundingBox = new AzBoundingBox(moduleTask);
+            MercatorPoint = new AzMercatorPoint(moduleTask);
+            Position = new AzPosition(moduleTask);
+        }
+
+        public AzData(IJSRuntime jsRuntime)
+        {
+            BoundingBox = new AzBoundingBox(jsRuntime);
+            MercatorPoint = new AzMercatorPoint(jsRuntime);
+            Position = new AzPosition(jsRuntime);
+        }
+
+        public IAtlasBoundingBox BoundingBox { get; }
+        public IAtlasMercatorPoint MercatorPoint { get; }
+        public IAtlasPosition Position { get; }
     }
 }

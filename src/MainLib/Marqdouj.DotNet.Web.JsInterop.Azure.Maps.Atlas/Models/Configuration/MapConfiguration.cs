@@ -50,7 +50,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Configuration
         /// <remarks>Use this property to configure credentials or tokens required for map service
         /// requests. The settings specified here determine how authentication is handled when connecting to external
         /// map providers.</remarks>
-        public AuthenticationOptions AuthOptions { get => field; set => field = value ?? throw new ArgumentNullException(nameof(AuthOptions)); } = new();
+        public AuthenticationOptions AuthOptions { get; set => field = value ?? throw new ArgumentNullException(nameof(AuthOptions)); } = new();
 
         /// <summary>
         /// The default global options used to configure the map's behavior and appearance.

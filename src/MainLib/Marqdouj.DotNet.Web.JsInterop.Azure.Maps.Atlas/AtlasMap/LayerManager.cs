@@ -12,10 +12,10 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.AtlasMap
     /// </summary>
     public sealed class LayerManager
     {
-        private readonly AtlasInterop interop;
+        private readonly IAtlasInterop interop;
         private readonly Map instance;
 
-        internal LayerManager(AtlasInterop interop, Map instance)
+        internal LayerManager(IAtlasInterop interop, Map instance)
         {
             this.interop = interop;
             this.instance = instance;

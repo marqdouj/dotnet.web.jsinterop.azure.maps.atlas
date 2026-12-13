@@ -444,231 +444,331 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         ValueTask<List<Pixel>> SimplifyPixels(object points, double tolerance);
     }
 
-    internal class AzMath(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasMath
+    internal class AzMath : IAtlasMath
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzMath(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzMath(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<List<Polygon>> BoundingBoxToPolygon(object bboxes)
         {
-            return await moduleTask.InvokeAsyncTC<List<Polygon>>(GetJsInteropMethod(), bboxes);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Polygon>>(GetJsInteropMethod(), bboxes) :
+                await moduleTask!.InvokeAsyncTC<List<Polygon>>(GetJsInteropMethod(), bboxes);
         }
 
         public async ValueTask<List<double>> ConvertAcceleration(IEnumerable<double> accelerations, AccelerationUnits fromUnits, AccelerationUnits toUnits, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), accelerations, fromUnits, toUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), accelerations, fromUnits, toUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), accelerations, fromUnits, toUnits, decimals);
         }
 
         public async ValueTask<List<double>> ConvertArea(IEnumerable<double> areas, AreaUnits fromUnits, AreaUnits toUnits, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), areas, fromUnits, toUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), areas, fromUnits, toUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), areas, fromUnits, toUnits, decimals);
         }
 
         public async ValueTask<List<double>> ConvertDistance(IEnumerable<double> distances, DistanceUnits fromUnits, DistanceUnits toUnits, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), distances, fromUnits, toUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), distances, fromUnits, toUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), distances, fromUnits, toUnits, decimals);
         }
 
         public async ValueTask<List<double>> ConvertSpeed(IEnumerable<double> speeds, SpeedUnits fromUnits, SpeedUnits toUnits, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), speeds, fromUnits, toUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), speeds, fromUnits, toUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), speeds, fromUnits, toUnits, decimals);
         }
 
         public async ValueTask<List<double>> ConvertTimespan(IEnumerable<double> timespan, TimeUnits fromUnits, TimeUnits toUnits, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), timespan, fromUnits, toUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), timespan, fromUnits, toUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), timespan, fromUnits, toUnits, decimals);
         }
 
         public async ValueTask<double> GetAcceleration(double initialSpeed, double distance, double timespan, SpeedUnits? speedUnits = null, DistanceUnits? distanceUnits = null, TimeUnits? timeUnits = null, AccelerationUnits? accelerationUnits = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), initialSpeed, distance, timespan, speedUnits, distanceUnits, timeUnits, accelerationUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), initialSpeed, distance, timespan, speedUnits, distanceUnits, timeUnits, accelerationUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), initialSpeed, distance, timespan, speedUnits, distanceUnits, timeUnits, accelerationUnits, decimals);
         }
 
         public async ValueTask<double> GetAccelerationFromFeatures(object origin, object destination, string timestampProperty, string? speedProperty = null, SpeedUnits? speedUnits = null, AccelerationUnits? accelerationUnits = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timestampProperty, speedProperty, speedUnits, accelerationUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timestampProperty, speedProperty, speedUnits, accelerationUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timestampProperty, speedProperty, speedUnits, accelerationUnits, decimals);
         }
 
         public async ValueTask<double> GetAccelerationFromSpeeds(double initialSpeed, double finalSpeed, double timespan, SpeedUnits? speedUnits = null, TimeUnits? timeUnits = null, AccelerationUnits? accelerationUnits = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), initialSpeed, finalSpeed, timespan, speedUnits, timeUnits, accelerationUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), initialSpeed, finalSpeed, timespan, speedUnits, timeUnits, accelerationUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), initialSpeed, finalSpeed, timespan, speedUnits, timeUnits, accelerationUnits, decimals);
         }
 
         public async ValueTask<List<List<double>>> GetAffineTransformToSource(object source, object target, object targetPoints, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<List<double>>>(GetJsInteropMethod(), source, target, targetPoints, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<List<double>>>(GetJsInteropMethod(), source, target, targetPoints, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<List<double>>>(GetJsInteropMethod(), source, target, targetPoints, decimals);
         }
 
         public async ValueTask<List<List<double>>> GetAffineTransformToTarget(object source, object target, object sourcePoints, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<List<double>>>(GetJsInteropMethod(), source, target, sourcePoints, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<List<double>>>(GetJsInteropMethod(), source, target, sourcePoints, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<List<double>>>(GetJsInteropMethod(), source, target, sourcePoints, decimals);
         }
 
         public async ValueTask<List<double>> GetArea(IEnumerable<object> data, AreaUnits? areaUnits = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), data, areaUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), data, areaUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<List<double>>(GetJsInteropMethod(), data, areaUnits, decimals);
         }
 
         public async ValueTask<List<Position>> GetCardinalSpline(object positions, double? tension = null, double? nodeSize = null, bool? close = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), positions, tension, nodeSize, close);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), positions, tension, nodeSize, close) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), positions, tension, nodeSize, close);
         }
 
         public async ValueTask<Feature<Point, DistanceProperties>> GetClosestPointOnGeometry(object pt, object geom, DistanceUnits? units = null, double? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<Feature<Point, DistanceProperties>>(GetJsInteropMethod(), pt, geom, units, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Feature<Point, DistanceProperties>>(GetJsInteropMethod(), pt, geom, units, decimals) :
+                await moduleTask!.InvokeAsyncTC<Feature<Point, DistanceProperties>>(GetJsInteropMethod(), pt, geom, units, decimals);
         }
 
         public async ValueTask<Polygon> GetConvexHull(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Polygon>(GetJsInteropMethod(), data);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Polygon>(GetJsInteropMethod(), data) :
+                await moduleTask!.InvokeAsyncTC<Polygon>(GetJsInteropMethod(), data);
         }
         
         public async ValueTask<Position> GetDestination(object origin, double heading, double distance, DistanceUnits? units = null)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), origin, heading, distance, units);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), origin, heading, distance, units) :
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), origin, heading, distance, units);
         }
 
         public async ValueTask<double> GetDistanceTo(object origin, object destination, DistanceUnits? units = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, units);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, units) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, units);
         }
 
         public async ValueTask<double> GetEarthRadius(DistanceUnits? units = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), units);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), units) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), units);
         }
 
         public async ValueTask<List<Position>> GetGeodesicPath(object path, double? nodeSize = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path, nodeSize);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path, nodeSize) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path, nodeSize);
         }
 
         public async ValueTask<List<List<Position>>> GetGeodesicPaths(object path, double? nodeSize = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), path, nodeSize);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), path, nodeSize) :
+                await moduleTask!.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), path, nodeSize);
         }
 
         public async ValueTask<double> GetHeading(object origin, object destination)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination);
         }
 
         public async ValueTask<double> GetLengthOfPath(object path, DistanceUnits? units = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), path, units);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), path, units) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), path, units);
         }
 
         public async ValueTask<List<Position>> GetPathDenormalizedAtAntimerian(object path)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path);
         }
 
         public async ValueTask<List<List<Position>>> GetPathSplitByAntimeridian(object path)
         {
-            return await moduleTask.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), path);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), path) :
+                await moduleTask!.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), path);
         }
 
         public async ValueTask<double> GetPixelHeading(object origin, object destination)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination);
         }
 
         public async ValueTask<Feature<Point, HeadingProperties>> GetPointWithHeadingAlongPath(object path, double distance, DistanceUnits? units = null)
         {
-            return await moduleTask.InvokeAsyncTC<Feature<Point, HeadingProperties>>(GetJsInteropMethod(), path, distance, units);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Feature<Point, HeadingProperties>>(GetJsInteropMethod(), path, distance, units) :
+                await moduleTask!.InvokeAsyncTC<Feature<Point, HeadingProperties>>(GetJsInteropMethod(), path, distance, units);
         }
 
         public async ValueTask<List<Feature<Point, HeadingProperties>>> GetPointsWithHeadingAlongPath(object path, double distance)
         {
-            return await moduleTask.InvokeAsyncTC<List<Feature<Point, HeadingProperties>>>(GetJsInteropMethod(), path, distance);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Feature<Point, HeadingProperties>>>(GetJsInteropMethod(), path, distance) :
+                await moduleTask!.InvokeAsyncTC<List<Feature<Point, HeadingProperties>>>(GetJsInteropMethod(), path, distance);
         }
 
         public async ValueTask<Position> GetPosition(object data)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data) :
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<Position> GetPositionAlongPath(object path, double distance, DistanceUnits? units = null)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), path, distance, units);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), path, distance, units) :
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), path, distance, units);
         }
 
         public async ValueTask<List<Position>> GetPositions(object data)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), data);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), data) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), data);
         }
 
         public async ValueTask<List<Position>> GetPositionsAlongPath(object path, double numPositions)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path, numPositions);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path, numPositions) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), path, numPositions);
         }
 
         public async ValueTask<List<Position>> GetRegularPolygonPath(object origin, double radius, int numberOfPositions, DistanceUnits? units = null, double? offset = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), origin, radius, numberOfPositions, units, offset);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), origin, radius, numberOfPositions, units, offset) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), origin, radius, numberOfPositions, units, offset);
         }
 
         public async ValueTask<List<List<Position>>> GetRegularPolygonPaths(object origin, double radius, int numberOfPositions, DistanceUnits? units = null, double? offset = null)
         {
-            return await moduleTask.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), origin, radius, numberOfPositions, units, offset);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), origin, radius, numberOfPositions, units, offset) :
+                await moduleTask!.InvokeAsyncTC<List<List<Position>>>(GetJsInteropMethod(), origin, radius, numberOfPositions, units, offset);
         }
 
         public async ValueTask<double> GetSpeed(object origin, object destination, double timespan, TimeUnits? timeUnits = null, SpeedUnits? speedUnits = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timespan, timeUnits, speedUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timespan, timeUnits, speedUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timespan, timeUnits, speedUnits, decimals);
         }
 
         public async ValueTask<double> GetSpeedFromFeatures(object origin, object destination, string timestampProperty, SpeedUnits? speedUnits = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timestampProperty, speedUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timestampProperty, speedUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), origin, destination, timestampProperty, speedUnits, decimals);
         }
 
         public async ValueTask<double> GetTravelDistance(double timespan, double speed, DistanceUnits? distanceUnits = null, TimeUnits? timeUnits = null, SpeedUnits? speedUnits = null, AccelerationUnits? accelerationUnits = null, double? acceleration = null, int? decimals = null)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), distanceUnits, timespan, speed, acceleration, timeUnits, speedUnits, accelerationUnits, decimals);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), distanceUnits, timespan, speed, acceleration, timeUnits, speedUnits, accelerationUnits, decimals) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), distanceUnits, timespan, speed, acceleration, timeUnits, speedUnits, accelerationUnits, decimals);
         }
 
         public async ValueTask<Position> Interpolate(object origin, object destination, double? fraction = null)
         {
-            return await moduleTask.InvokeAsyncTC<Position>(GetJsInteropMethod(), origin, destination, fraction);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<Position>(GetJsInteropMethod(), origin, destination, fraction) :
+                await moduleTask!.InvokeAsyncTC<Position>(GetJsInteropMethod(), origin, destination, fraction);
         }
 
         public async ValueTask<List<Position>> MercatorPixelsToPositions(object pixels, double zoom)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), pixels, zoom);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), pixels, zoom) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), pixels, zoom);
         }
 
         public async ValueTask<List<Pixel>> MercatorPositionsToPixels(object positions, double zoom)
         {
-            return await moduleTask.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod(), positions, zoom);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod(), positions, zoom) :
+                await moduleTask!.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod(), positions, zoom);
         }
 
         public async ValueTask<double> NormalizeLatitude(double lat)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), lat);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), lat) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), lat);
         }
 
         public async ValueTask<double> NormalizeLongitude(double lng)
         {
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), lng);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), lng) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), lng);
         }
 
         public async ValueTask<List<Position>> RotatePositions(object positions, object origin, double angle)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), positions, origin, angle);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), positions, origin, angle) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod(), positions, origin, angle);
         }
 
         public async ValueTask<List<Position>> SimplifyPositions(object points, double tolerance)
         {
-            return await moduleTask.InvokeAsyncTC<List<Position>>(GetJsInteropMethod("Simplify"), points, tolerance);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod("Simplify"), points, tolerance) :
+                await moduleTask!.InvokeAsyncTC<List<Position>>(GetJsInteropMethod("Simplify"), points, tolerance);
         }
 
         public async ValueTask<List<Pixel>> SimplifyPixels(object points, double tolerance)
         {
-            return await moduleTask.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod("Simplify"), points, tolerance);
+            return UseGlobal ?
+                await jsRuntime!.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod("Simplify"), points, tolerance) :
+                await moduleTask!.InvokeAsyncTC<List<Pixel>>(GetJsInteropMethod("Simplify"), points, tolerance);
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.Math.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.Math.GetJsModuleMethod(UseGlobal, name);
     }
 }

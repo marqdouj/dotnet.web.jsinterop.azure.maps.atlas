@@ -70,62 +70,99 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Animations
         ValueTask Stop(IJSObjectReference animation);
     }
 
-    internal class AzPlayableAnimation(Lazy<Task<IJSObjectReference>> moduleTask) : IAtlasPlayableAnimation
+    internal class AzPlayableAnimation : IAtlasPlayableAnimation
     {
-        private readonly Lazy<Task<IJSObjectReference>> moduleTask = moduleTask;
+        private readonly Lazy<Task<IJSObjectReference>>? moduleTask;
+        private readonly IJSRuntime? jsRuntime;
+        private bool UseGlobal => jsRuntime is not null;
+
+        public AzPlayableAnimation(Lazy<Task<IJSObjectReference>> moduleTask)
+        {
+            this.moduleTask = moduleTask;
+        }
+
+        public AzPlayableAnimation(IJSRuntime jsRuntime)
+        {
+            this.jsRuntime = jsRuntime;
+        }
 
         public async ValueTask<bool> IsPlaying(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            return await moduleTask.InvokeAsyncTC<bool>(GetJsInteropMethod(), animation);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<bool>(GetJsInteropMethod(), animation) : 
+                await moduleTask!.InvokeAsyncTC<bool>(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask<double> GetDuration(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            return await moduleTask.InvokeAsyncTC<double>(GetJsInteropMethod(), animation);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<double>(GetJsInteropMethod(), animation) :
+                await moduleTask!.InvokeAsyncTC<double>(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask Pause(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask Play(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask Stop(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask Reset(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask<PlayableAnimationOptions> GetOptions(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            return await moduleTask.InvokeAsyncTC<PlayableAnimationOptions>(GetJsInteropMethod(), animation);
+            return UseGlobal ? 
+                await jsRuntime!.InvokeAsyncTC<PlayableAnimationOptions>(GetJsInteropMethod(), animation) : 
+                await moduleTask!.InvokeAsyncTC<PlayableAnimationOptions>(GetJsInteropMethod(), animation);
         }
 
         public async ValueTask SetOptions(IJSObjectReference animation, PlayableAnimationOptions options)
         {
             ValidateJsReference(animation);
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), animation, options);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation, options);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation, options);
         }
 
         public async ValueTask DisposeAnimation(IJSObjectReference animation)
         {
             ValidateJsReference(animation);
-            await moduleTask.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            if (UseGlobal)
+                await jsRuntime!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+            else
+                await moduleTask!.InvokeVoidAsyncTC(GetJsInteropMethod(), animation);
+
             await animation.DisposeAsync();
         }
 
@@ -135,7 +172,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Animations
                 throw new InvalidOperationException("The animation is not initialized.");
         }
 
-        private static string GetJsInteropMethod([CallerMemberName] string name = "")
-            => JsModule.PlayableAnimation.GetJsModuleMethod(name);
+        private string GetJsInteropMethod([CallerMemberName] string name = "")
+            => JsModule.PlayableAnimation.GetJsModuleMethod(UseGlobal, name);
     }
 }
