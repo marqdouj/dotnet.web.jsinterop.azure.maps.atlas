@@ -1,12 +1,67 @@
 ﻿@page "/"
 @page "/home"
+@rendermode InteractiveAuto
+@using Marqdouj.DotNet.Web.JsInterop.Extensions
+@inject IJSRuntime JSRuntime
 
 <MapPage Title="Home">
-    <FluentText As="TextTag.H6">
+    <FluentText As="TextTag.Paragraph">
         This web app demonstrates how to use this library.
         <br />
         Unless a demo requires otherwise, the maps are initialized to a default camera setting (location (Seattle, WA), zoom, style etc.).
         <br /><br />
         Getting Started: <FluentLink Href="maps-create">Create/remove a map and its controls</FluentLink>
     </FluentText>
+
+    @if (checking != "")
+    {
+        @checking
+    }
+
+    @if (hasAtlasGlobal)
+    {
+        <FluentText As="TextTag.Paragraph">
+            Global Script is available.
+            <br />
+            You can use the <strong>AtlasGlobalInterop</strong> class and the <strong>marqdoujAtlasGlobal</strong> global variable to access the script in your custom JSInterop.
+        </FluentText>
+    }
+    else if (hasChecked)
+    {
+        <FluentText As="TextTag.Paragraph">
+            Global Script is not available.
+        </FluentText>
+    }
 </MapPage>
+
+<script>
+    function hasAtlasGlobal() {
+        if (marqdoujAtlasGlobal) {
+            return true;
+        }
+
+        return false;
+    }
+</script>
+
+    @code{
+    private bool hasAtlasGlobal;
+    private string checking = "Checking for global script...";
+    private bool hasChecked = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            hasAtlasGlobal = await CheckAtlasGlobal();
+            checking = "";
+            hasChecked = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task<bool> CheckAtlasGlobal()
+    {
+        return await JSRuntime.InvokeAsyncTC<bool>("hasAtlasGlobal");
+    }
+}
