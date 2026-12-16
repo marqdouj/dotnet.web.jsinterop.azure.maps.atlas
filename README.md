@@ -36,6 +36,9 @@ See the `Sandbox` project for a working example of the library in action.
 ## [Release Notes (All)](Documents/ReleaseNotes.md)
 
 ## Release Notes (Current)
-- ### `11.3.0`. 
-  - Update NuGet packages.
-  - `AtlasGlobalInterop`. New class that implements `IAtlasInterop` using the global script.
+- ### `11.3.1` 
+  - `Map Events`.
+	- `load`. The `load` event is now automatically subscribed to when creating the map, as a 'once' event.
+	- Whether to react to the `ready` or `load` event, depends on your use case.
+	  - See [Best Practices](https://learn.microsoft.com/en-us/azure/azure-maps/web-sdk-best-practices#watch-the-maps-ready-event) 
+	    for more information.
