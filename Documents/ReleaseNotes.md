@@ -7,6 +7,11 @@
 	- Whether to react to the `ready` or `load` event, depends on your use case.
 	  - See [Best Practices](https://learn.microsoft.com/en-us/azure/azure-maps/web-sdk-best-practices#watch-the-maps-ready-event) 
 	    for more information.
+  - `IAtlasInterop`.
+	- `IAtlasServices`. New interface for map services.
+	  - `IAtlasSearch`. New interface for the Search API.
+  - `MapInterop`.
+	- `Services`. New API for map services.
 - ### `11.3.0`. 
   - Update NuGet packages.
   - `AtlasGlobalInterop`. New class that implements `IAtlasInterop` using the global script.

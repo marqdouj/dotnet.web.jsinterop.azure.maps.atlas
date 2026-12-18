@@ -26,6 +26,7 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules
         Popups,
         Position,
         RoutePathAnimation,
+        Search,
         Sources,
         Spatial,
         SpatialLayers,
