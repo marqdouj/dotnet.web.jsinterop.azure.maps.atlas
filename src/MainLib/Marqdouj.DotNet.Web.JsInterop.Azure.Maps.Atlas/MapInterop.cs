@@ -2,6 +2,7 @@
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Configuration;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules;
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Services;
 using Marqdouj.DotNet.Web.JsInterop.GeoJson;
 
 namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
@@ -67,6 +68,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
         /// <see cref="HtmlMarkerManager"/>
         /// </summary>
         public HtmlMarkerManager Markers { get; } = new(interop, instance);
+
+        /// <summary>
+        /// <see cref="ServiceManager"/>
+        /// </summary>
+        public ServiceManager Services { get; } = new(interop, instance);
 
         /// <summary>
         /// <see cref="SourceManager"/>

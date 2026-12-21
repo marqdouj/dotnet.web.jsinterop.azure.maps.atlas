@@ -60,6 +60,10 @@
     }
 
     <FluentNavItem Href="sdk-examples" IconRest="@(new Icons.Regular.Size20.MapPin())">SDK Examples</FluentNavItem>
+
+    <FluentNavCategory Title="SDK Tutorials" IconRest="@((new Icons.Regular.Size20.NotePin()))" IconActive="@((new Icons.Filled.Size20.NotePin()))">
+        <FluentNavItem Href="tutorials-search" IconRest="@((new Icons.Regular.Size20.Search()))">Search</FluentNavItem>
+    </FluentNavCategory>
 </FluentNav>
 
 @code {

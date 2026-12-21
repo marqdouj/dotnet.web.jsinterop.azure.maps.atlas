@@ -1,4 +1,5 @@
 ﻿using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Common;
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules;
 using Marqdouj.DotNet.Web.JsInterop.GeoJson;
 using Microsoft.JSInterop;
 
@@ -13,6 +14,12 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Layers
         /// <inheritdoc cref="PopupOptions"/>
         /// </summary>
         public PopupOptions Options { get; set { ArgumentNullException.ThrowIfNull(field, nameof(Options)); field = value; } } = new();
+
+        /// <summary>
+        /// The mouse event to use to show the popup when adding it as a 'hover' popup. Default is 'mousemove'.
+        /// <see cref="IAtlasPopups.AddHoverPopup(Map, ILayer, Popup, IEnumerable{string}, bool)"/>
+        /// </summary>
+        public string? HoverEvent { get; set; }
 
         /// <summary>
         /// <inheritdoc cref="ICloneable"/>

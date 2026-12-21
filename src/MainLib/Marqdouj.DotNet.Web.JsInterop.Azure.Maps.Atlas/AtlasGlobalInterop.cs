@@ -2,6 +2,7 @@
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Animations;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Data;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Events;
+using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Services;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Sources;
 using Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Modules.Spatial;
 using Microsoft.JSInterop;
@@ -81,6 +82,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas
         /// <inheritdoc cref="IAtlasNavigator"/>
         /// </summary>
         public IAtlasNavigator Navigator { get; } = new AzNavigator(jsRuntime);
+
+        /// <summary>
+        /// <inheritdoc cref="IAtlasServices"/>
+        /// </summary>
+        public IAtlasServices Services { get; } = new AzServices(jsRuntime);
 
         /// <summary>
         /// <inheritdoc cref="IAtlasSources"/>

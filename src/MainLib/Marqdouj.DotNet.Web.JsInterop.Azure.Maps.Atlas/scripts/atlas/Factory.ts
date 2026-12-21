@@ -21,12 +21,20 @@ export class Factory {
         if (JsHelpers.isEmptyOrNull(eventNames.error)) {
             eventNames.error = events.MapEventNotify.NotifyMapEvent;
         }
+        if (JsHelpers.isEmptyOrNull(eventNames.load)) {
+            eventNames.load = events.MapEventNotify.NotifyMapEvent;
+        }
         if (JsHelpers.isEmptyOrNull(eventNames.ready)) {
             eventNames.ready = events.MapEventNotify.NotifyMapEvent;
         }
 
         const options = this.#buildOptions(config);
         const azmap = new atlas.Map(mapId, options);
+
+        azmap.events.addOnce(MapEventType.Load, event => {
+            const loadArgs: events.NotifyMapEventArgs = { mapId: mapId, target: events.MapEventTarget.Map, type: event.type };
+            dotNetRef.invokeMethodAsync(eventNames.load, loadArgs);
+        });
 
         azmap.events.addOnce(MapEventType.Ready, event => {
             azmap.events.add(MapEventType.Error, event => {
@@ -103,8 +111,9 @@ export class Factory {
 }
 
 interface CreateMapEventNames {
-    ready?: string;
     error?: string;
+    load?: string;
+    ready?: string;
 }
 interface TokenInfo {
     id: string;

@@ -5,21 +5,28 @@ using Microsoft.Extensions.Logging;
 namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Configuration
 {
     /// <summary>
-    /// When creating an instance of the altas.Map, the 'ready' and 'error' events
-    /// will automatically be subscibed to using the default method name of 'NotifyMapEvent'.
+    /// When creating an instance of the altas.Map, the 'error', 'load' and 'ready' events
+    /// are automatically subscibed to using the default method name of 'NotifyMapEvent'.
     /// This class allows you to override the default event name.
+    /// The 'load' and 'ready' events are subscribed to as 'addOnce' (fires once, the first time the event is triggered). 
+    /// The 'error' event is subscribed to as 'add' (fires any time the event is triggered).
     /// </summary>
     public class CreateMapEventNames : ICloneable
     {
         /// <summary>
-        /// The event name used for the atlas.Map 'ready' event. Default is 'NotifyMapEvent'.
-        /// </summary>
-        public string? Ready { get; set; }
-
-        /// <summary>
         /// The event name used for the atlas.Map 'error' event. Default is 'NotifyMapEvent'.
         /// </summary>
         public string? Error { get; set; }
+
+        /// <summary>
+        /// The event name used for the atlas.Map 'load' event. Default is 'NotifyMapEvent'.
+        /// </summary>
+        public string? Load { get; set; }
+
+        /// <summary>
+        /// The event name used for the atlas.Map 'ready' event. Default is 'NotifyMapEvent'.
+        /// </summary>
+        public string? Ready { get; set; }
 
         /// <summary>
         /// <inheritdoc/>

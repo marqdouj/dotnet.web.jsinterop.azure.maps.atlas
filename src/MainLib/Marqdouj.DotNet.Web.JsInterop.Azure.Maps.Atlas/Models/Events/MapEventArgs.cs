@@ -82,6 +82,11 @@ namespace Marqdouj.DotNet.Web.JsInterop.Azure.Maps.Atlas.Models.Events
         public bool IsErrorEvent => Target == MapEventTarget.Map && TypeToEnum<MapEventType>() == MapEventType.Error;
 
         /// <summary>
+        /// Indicates if the event is the <see cref="MapEventType.Load"/>.
+        /// </summary>
+        public bool IsLoadEvent => Target == MapEventTarget.Map && TypeToEnum<MapEventType>() == MapEventType.Load;
+
+        /// <summary>
         /// Indicates if the event is the <see cref="MapEventType.Ready"/>.
         /// </summary>
         public bool IsReadyEvent => Target == MapEventTarget.Map && TypeToEnum<MapEventType>() == MapEventType.Ready;

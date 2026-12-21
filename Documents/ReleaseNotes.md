@@ -1,7 +1,24 @@
 ### [<- Go Back](../README.md)
 
 ## Release Notes
-- ### 11.3.0`. 
+- ### `11.3.1` 
+  - `Map Events`.
+	- `load`. The `load` event is now automatically subscribed to when creating the map, as a 'once' event.
+	- Whether to react to the `ready` or `load` event, depends on your use case.
+	  - See [Best Practices](https://learn.microsoft.com/en-us/azure/azure-maps/web-sdk-best-practices#watch-the-maps-ready-event) 
+	    for more information.
+  - `IAtlasInterop`.
+	- `IAtlasServices`. New interface for map services.
+	  - `IAtlasSearch`. New interface for the Search API.
+  - `MapInterop`.
+	- `Services`. New API for map services.
+  - `Popup`.
+	- `HoverEvent`. New property. The mouse event to use to show the popup when adding it as a `hover` popup. Default is `mouseenter`.
+  - `IAtlasPopups`.
+	- `AddHoverPopup`.
+	  - Default hover event was changed from `mousemove` to `mouseenter`. You can override this using the `Popup.HoverEvent` property.
+	  - Nested properties and longitude/latitude are now supported for the popup. See the `Sandbox/SDK Tutorials/Search` page for an example.
+- ### `11.3.0`. 
   - Update NuGet packages.
   - `AtlasGlobalInterop`. New class that implements `IAtlasInterop` using the global script.
 - ### `11.2.1`. 

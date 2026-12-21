@@ -114,12 +114,11 @@ export class Popups {
         //Close the popup when the mouse leaves the shape.
         map.events.add('mouseleave', lyr, () => this.#closeSymbolHovered(popup));
 
-        /**
-        * Open the popup on mouse move or touchstart on the symbol layer.
-        * Mouse move is used as mouseover only fires when the mouse initially goes over a symbol. 
-        * If two symbols overlap, moving the mouse from one to the other won't trigger the event for the new shape as the mouse is still over the layer.
+        /*
+        * Open the popup on hoverEvent or touchstart on the symbol layer.
         */
-        map.events.add('mousemove', lyr, (e: atlas.MapMouseEvent) => this.#symbolHovered(e, mapId, info, popup, placeholders));
+        const hoverEvent: any = info.hoverEvent ?? "mouseenter";
+        map.events.add(hoverEvent, lyr, (e: atlas.MapMouseEvent) => this.#symbolHovered(e, mapId, info, popup, placeholders));
         map.events.add('touchstart', lyr, (e: atlas.MapTouchEvent) => this.#symbolHovered(e, mapId, info, popup, placeholders));
 
         if (getReference) {
@@ -134,8 +133,10 @@ export class Popups {
     }
 
     static #symbolHovered(e: atlas.MapMouseEvent, mapId: string, info: PopupInfo, popup: atlas.Popup | undefined, placeholders: string[]) {
+        const eventName = "Popups.symbolHovered";
+
         if (!popup) {
-            Logger.logMapMessage(mapId, LogLevel.Error, `symbolHovered: popup is undefined where popup id = '${info.id}'.`);
+            Logger.logMapMessage(mapId, LogLevel.Error, `${eventName}: popup is undefined where popup id = '${info.id}'.`);
             return;
         }
 
@@ -143,6 +144,7 @@ export class Popups {
         if (e.shapes && e.shapes.length > 0) {
             const shape = e.shapes[0];
             const properties = (shape as any).getProperties();
+            const position = (shape as any).getCoordinates();
 
             let content = info.options.content as string ?? "";
             let canShow = false;
@@ -160,9 +162,17 @@ export class Popups {
                     placeholders.forEach((key) => {
                         const name = `{${key}}`;
                         if (updated.includes(name)) {
-                            const value = properties[key];
+                            let value = JsHelpers.getNestedProperty(properties, key)?.toString();
+
+                            if (JsHelpers.isEmptyOrNull(value) && name === '{longitude}')
+                                value = position[0].toFixed(8);
+
+                            if (JsHelpers.isEmptyOrNull(value) && name === '{latitude}')
+                                value = position[1].toFixed(8);
+
                             if (JsHelpers.isNotEmptyOrNull(value))
                                 canShow = true;
+
                             updated = updated.replace(name, value ?? "");
                         }
                     });
@@ -172,7 +182,7 @@ export class Popups {
 
             popup.setOptions({
                 content: content,
-                position: (shape as any).getCoordinates(),
+                position: position,
             });
 
             //Open the popup.
@@ -224,4 +234,5 @@ export class Popups {
 export interface PopupInfo {
     id: string;
     options: atlas.PopupOptions;
+    hoverEvent?: string;
 }
