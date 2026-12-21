@@ -47,3 +47,9 @@ See the `Sandbox` project for a working example of the library in action.
 	  - `IAtlasSearch`. New interface for the Search API.
   - `MapInterop`.
 	- `Services`. New API for map services.
+  - `Popup`.
+	- `HoverEvent`. New property. The mouse event to use to show the popup when adding it as a `hover` popup. Default is `mouseenter`.
+  - `IAtlasPopups`.
+	- `AddHoverPopup`.
+	  - Default hover event was changed from `mousemove` to `mouseenter`. You can override this using the `Popup.HoverEvent` property.
+	  - Nested properties and longitude/latitude are now supported for the popup. See the `Sandbox/SDK Tutorials/Search` page for an example.

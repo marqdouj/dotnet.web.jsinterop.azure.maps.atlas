@@ -1,6 +1,28 @@
 import { Logger, LogLevel } from "./Logger";
 
 export class JsHelpers {
+    // Utility function to safely get nested property values
+    static getNestedProperty<T extends object, R = unknown>(
+        obj: T,
+        path: string
+    ): R | undefined {
+        if (!obj || typeof obj !== "object") return undefined;
+
+        // Split path by dot notation
+        const keys = path.split(".");
+        let result: any = obj;
+
+        for (const key of keys) {
+            if (result && typeof result === "object" && key in result) {
+                result = result[key];
+            } else {
+                return undefined; // Property not found
+            }
+        }
+
+        return result as R;
+    }
+
     static hasProperty(obj: any, key: string): boolean {
         return key in obj;
     }

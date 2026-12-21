@@ -24,6 +24,18 @@
     </ChildContent>
 </MapPage>
 
+<style>
+    .customInfobox {
+        padding: 5px;
+        border-radius: 6px;
+        background-color: black;
+        color: white
+    }
+    .name {
+        font-weight: bold;
+    }
+</style>
+
 @code {
     private const string title = "Tutorials - Search";
     private readonly DataSource dataSource = new DataSource();
@@ -38,6 +50,14 @@
                 AnchorEnum = SymbolPositionAnchor.Top,
             }
     }};
+    private const string popupTemplate = "<div class=\"customInfobox\"><div class=\"name\">{poi.name}</div>{address.freeformAddress}<br>{longitude} {latitude}</div>";
+    private readonly Popup popup = new Popup { Options = new PopupOptions { PixelOffset = new Pixel(0, -18), CloseButton = false, Content = popupTemplate } };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        PageLogLevel = LogLevel.Trace;
+    }
 
     private async Task SearchAPI()
     {
@@ -46,7 +66,7 @@
             var camera = await mapInterop!.GetCamera();
             var position = camera.Center!;
             await mapInterop.Sources.DataSources.Clear(dataSource);
-            await mapInterop!.Services.Search.PointOfInterest(dataSource, "gasoline-station", 9000, position.Latitude, position.Longitude);
+            await mapInterop!.Services.Search.PointOfInterest(dataSource, "gasoline-station", 10000, position.Latitude, position.Longitude);
         }
         catch (Exception ex)
         {
@@ -67,6 +87,7 @@
                 symbolLayer.Source = dataSource.Id;
                 await mapInterop!.Sources.Add(dataSource);
                 await mapInterop!.Layers.Add(symbolLayer);
+                await mapInterop.Popups.AddHoverPopup(symbolLayer!, popup, ["poi.name", "address.freeformAddress", "longitude", "latitude"]);
             }
             catch (Exception ex)
             {
